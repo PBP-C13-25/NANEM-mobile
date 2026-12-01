@@ -20,7 +20,7 @@ class AppServices {
 
   static final ApiClient client = ApiClient();
 
-  static final AuthService auth = Config.useMock
+  static AuthService auth = Config.useMock
       ? MockAuthService()
       : HttpAuthService(client);
 

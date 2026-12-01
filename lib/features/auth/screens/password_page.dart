@@ -43,6 +43,9 @@ class _PasswordPageState extends State<PasswordPage> {
   }
 
   Future<void> _submit() async {
+    if (_loading) return;
+    FocusScope.of(context).unfocus();
+
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
 

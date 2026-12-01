@@ -41,6 +41,9 @@ class _LoginPageState extends State<LoginPage> {
   bool get _coolingDown => _cooldown?.isActive ?? false;
 
   Future<void> _submit() async {
+    if (_loading || _coolingDown) return;
+    FocusScope.of(context).unfocus();
+
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
 
