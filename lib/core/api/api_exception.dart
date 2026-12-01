@@ -107,8 +107,9 @@ class ApiException implements Exception {
     if (status == 403) return 'Kamu tidak punya akses untuk melakukan ini.';
     if (status == 409) return 'Data ini sudah ada.';
     if (status == 404) return 'Data tidak ditemukan.';
-    if (status == 429)
+    if (status == 429) {
       return 'Terlalu banyak percobaan. Coba lagi sebentar lagi.';
+    }
     if (status >= 500) return 'Terjadi kesalahan di server. Coba lagi nanti.';
     return 'Permintaan gagal (kode $status).';
   }

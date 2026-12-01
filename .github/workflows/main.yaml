@@ -14,10 +14,10 @@ name: CI
 
 on:
   push:
-    branches: [main, dev]       # ← SESUAIKAN kalau nama branch tim berbeda
-    tags: ["v*"]                # push tag v1.0.0 → APK otomatis jadi GitHub Release
-  pull_request:                 # setiap Pull Request (dicek sebelum di-merge)
-  workflow_dispatch:            # tombol "Run workflow" manual di tab Actions
+    branches: [main, dev] # ← SESUAIKAN kalau nama branch tim berbeda
+    tags: ["v*"] # push tag v1.0.0 → APK otomatis jadi GitHub Release
+  pull_request: # setiap Pull Request (dicek sebelum di-merge)
+  workflow_dispatch: # tombol "Run workflow" manual di tab Actions
 
 # Push baru ke branch yang sama membatalkan run lama yang belum selesai.
 concurrency:
@@ -28,7 +28,7 @@ env:
   # Samakan dengan versi Flutter di laptop tim (cek: flutter --version), mis. "3.47.1".
   # Penting: versi berbeda bisa membuat hasil `dart format` berbeda → CI gagal.
   # Kosong = versi terbaru di channel stable.
-  FLUTTER_VERSION: ""           # ← SESUAIKAN
+  FLUTTER_VERSION: "3.50.0"
 
 jobs:
   # ----------------------------------------------------------------------------

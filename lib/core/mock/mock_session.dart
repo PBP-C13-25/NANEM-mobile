@@ -25,8 +25,9 @@ class MockSession {
   static Map<String, dynamic>? resultFor(String token) {
     final entry = results[token];
     if (entry == null) return null;
-    if (DateTime.now().difference(entry.createdAt) > const Duration(days: 1))
+    if (DateTime.now().difference(entry.createdAt) > const Duration(days: 1)) {
       return null;
+    }
     return entry.result;
   }
 
