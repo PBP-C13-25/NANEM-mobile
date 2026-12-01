@@ -14,7 +14,8 @@ class GuideFormPage extends StatelessWidget {
     return PlaceholderPage(
       title: 'Form Panduan',
       pic: 'Nicholas',
-      description: 'form panduan tanaman #$plantId → POST/PATCH /api/plants/$plantId/guide/.',
+      description:
+          'form panduan tanaman #$plantId → POST/PATCH /api/plants/$plantId/guide/.',
     );
   }
 }

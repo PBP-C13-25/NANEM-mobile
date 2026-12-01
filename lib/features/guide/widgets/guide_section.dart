@@ -13,7 +13,8 @@ class GuideSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       title: 'Panduan Budidaya',
-      text: 'TODO (Nicholas): cara menanam, penyiraman, cahaya, pemupukan, waktu panen '
+      text:
+          'TODO (Nicholas): cara menanam, penyiraman, cahaya, pemupukan, waktu panen '
           '→ GET /api/plants/$plantId/guide/. '
           'Tanaman tanpa panduan → "Panduan belum tersedia".',
     );

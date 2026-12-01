@@ -21,11 +21,14 @@ class ManagePlantsPage extends StatelessWidget {
         ),
         PlaceholderLink(
           'Edit tanaman #1',
-          () => Navigator.of(context).pushNamed(Routes.adminPlantForm, arguments: 1),
+          () =>
+              Navigator.of(context)
+                  .pushNamed(Routes.adminPlantForm, arguments: 1),
         ),
         PlaceholderLink(
           'Atur panduan tanaman #1',
-          () => Navigator.of(context).pushNamed(Routes.adminGuides, arguments: 1),
+          () =>
+              Navigator.of(context).pushNamed(Routes.adminGuides, arguments: 1),
         ),
       ],
     );

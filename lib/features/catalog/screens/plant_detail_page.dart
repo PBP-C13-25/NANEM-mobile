@@ -17,7 +17,8 @@ class PlantDetailPage extends StatelessWidget {
     return PlaceholderPage(
       title: 'Detail Tanaman #$plantId',
       pic: 'Bobby',
-      description: 'foto, nama, kebutuhan cuaca & media tanam → GET /api/plants/$plantId/. '
+      description:
+          'foto, nama, kebutuhan cuaca & media tanam → GET /api/plants/$plantId/. '
           'Siapkan tampilan 404 karena tanaman di hasil/riwayat bisa sudah dihapus admin.',
       children: [
         // Bagian milik modul Panduan Budidaya (Nicholas)

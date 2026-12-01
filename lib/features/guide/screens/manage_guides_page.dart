@@ -23,7 +23,9 @@ class ManageGuidesPage extends StatelessWidget {
       links: [
         PlaceholderLink(
           'Tambah/edit panduan tanaman #$targetId',
-          () => Navigator.of(context).pushNamed(Routes.adminGuideForm, arguments: targetId),
+          () =>
+              Navigator.of(context)
+                  .pushNamed(Routes.adminGuideForm, arguments: targetId),
         ),
       ],
     );

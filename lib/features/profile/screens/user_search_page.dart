@@ -17,7 +17,9 @@ class UserSearchPage extends StatelessWidget {
       links: [
         PlaceholderLink(
           '@jihan → Profil Pengguna',
-          () => Navigator.of(context).pushNamed(Routes.profileUser, arguments: 'jihan'),
+          () =>
+              Navigator.of(context)
+                  .pushNamed(Routes.profileUser, arguments: 'jihan'),
         ),
       ],
     );

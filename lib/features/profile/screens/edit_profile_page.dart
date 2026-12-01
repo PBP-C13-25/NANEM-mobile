@@ -11,7 +11,8 @@ class EditProfilePage extends StatelessWidget {
     return const PlaceholderPage(
       title: 'Edit Profil',
       pic: 'Hafidz',
-      description: 'ubah nama, username, foto; hapus akun → PATCH/DELETE /api/profile/.',
+      description:
+          'ubah nama, username, foto; hapus akun → PATCH/DELETE /api/profile/.',
     );
   }
 }
