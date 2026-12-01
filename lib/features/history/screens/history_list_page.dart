@@ -17,7 +17,9 @@ class HistoryListPage extends StatelessWidget {
       links: [
         PlaceholderLink(
           'Riwayat #1',
-          () => Navigator.of(context).pushNamed(Routes.historyDetail, arguments: 1),
+          () =>
+              Navigator.of(context)
+                  .pushNamed(Routes.historyDetail, arguments: 1),
         ),
       ],
     );

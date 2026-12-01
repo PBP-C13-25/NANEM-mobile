@@ -28,7 +28,8 @@ class RecommendationResultPage extends StatelessWidget {
       links: [
         PlaceholderLink(
           'Ketuk tanaman → Detail Tanaman #1',
-          () => Navigator.of(context).pushNamed(Routes.plantDetail, arguments: 1),
+          () =>
+              Navigator.of(context).pushNamed(Routes.plantDetail, arguments: 1),
         ),
         PlaceholderLink('Ubah data lahan', () => Navigator.of(context).pop()),
         PlaceholderLink('Simpan ke riwayat', () => _save(context)),

@@ -25,8 +25,14 @@ class LoginPage extends StatelessWidget {
       pic: 'Jihan',
       description: 'form username & kata sandi → POST /api/auth/login/.',
       links: [
-        PlaceholderLink('Masuk sebagai user (contoh)', () => _login(context, 'jihan')),
-        PlaceholderLink('Masuk sebagai admin (contoh)', () => _login(context, 'admin')),
+        PlaceholderLink(
+          'Masuk sebagai user (contoh)',
+          () => _login(context, 'jihan'),
+        ),
+        PlaceholderLink(
+          'Masuk sebagai admin (contoh)',
+          () => _login(context, 'admin'),
+        ),
         PlaceholderLink(
           'Belum punya akun? Daftar',
           () => Navigator.of(context).pushNamed(Routes.register),

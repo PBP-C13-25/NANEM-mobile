@@ -15,12 +15,14 @@ class HistoryDetailPage extends StatelessWidget {
     return PlaceholderPage(
       title: 'Detail Riwayat #$historyId',
       pic: 'Jihan',
-      description: 'data lahan, cuaca, hasil; ubah nama lahan & hapus → '
+      description:
+          'data lahan, cuaca, hasil; ubah nama lahan & hapus → '
           'GET/PATCH/DELETE /api/history/$historyId/.',
       links: [
         PlaceholderLink(
           'Ketuk tanaman → Detail Tanaman #1',
-          () => Navigator.of(context).pushNamed(Routes.plantDetail, arguments: 1),
+          () =>
+              Navigator.of(context).pushNamed(Routes.plantDetail, arguments: 1),
         ),
       ],
     );
