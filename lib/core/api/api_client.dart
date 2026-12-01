@@ -125,12 +125,12 @@ class ApiClient {
       final streamed = await _http.send(request).timeout(Config.timeout);
       return await http.Response.fromStream(streamed).timeout(Config.timeout);
     } on TimeoutException {
-      debugPrint('ApiClient: TIMEOUT ke ${request.url}');
+      if (kDebugMode) debugPrint('ApiClient: TIMEOUT ke ${request.url}');
       throw const ApiException(
         'Server terlalu lama merespons. Coba lagi sebentar lagi.',
       );
     } on http.ClientException catch (error) {
-      debugPrint('ApiClient: GAGAL ke ${request.url} → $error');
+      if (kDebugMode) debugPrint('ApiClient: GAGAL ke ${request.url} → $error');
       throw const ApiException(ApiException.networkMessage);
     }
   }
