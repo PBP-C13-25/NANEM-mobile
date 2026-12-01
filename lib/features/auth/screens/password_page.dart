@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api/api_error.dart';
 import '../../../core/api/api_exception.dart';
@@ -95,51 +95,53 @@ class _PasswordPageState extends State<PasswordPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                if (generalMessage != null) ...[
-                  AppAlert(message: generalMessage, type: MessageType.error),
-                  const SizedBox(height: 16),
-                ],
-                Form(
-                  key: _formKey,
-                  child: Column(
-                    children: [
-                      AppTextField(
-                        label: 'Sandi lama',
-                        controller: _oldPassword,
-                        isPassword: true,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.password],
-                        errorText: error?.fieldError('old_password'),
-                        validator: (value) =>
-                            (value == null || value.isEmpty) ? 'Sandi lama wajib diisi.' : null,
-                      ),
-                      const SizedBox(height: 14),
-                      AppTextField(
-                        label: 'Sandi baru',
-                        controller: _newPassword1,
-                        isPassword: true,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.newPassword],
-                        helperItems: _passwordRules,
-                        errorText: error?.fieldError('new_password1'),
-                        validator: (value) =>
-                            (value == null || value.isEmpty) ? 'Sandi baru wajib diisi.' : null,
-                      ),
-                      const SizedBox(height: 14),
-                      AppTextField(
-                        label: 'Konfirmasi sandi baru',
-                        controller: _newPassword2,
-                        isPassword: true,
-                        helperText:
-                            'Masukkan sandi yang sama seperti sebelumnya, untuk verifikasi.',
-                        errorText: error?.fieldError('new_password2'),
-                        validator: (value) =>
-                            value != _newPassword1.text ? 'Kedua sandi tidak sama.' : null,
-                        onFieldSubmitted: (_) => _submit(),
-                      ),
-                    ],
+                  if (generalMessage != null) ...[
+                    AppAlert(message: generalMessage, type: MessageType.error),
+                    const SizedBox(height: 16),
+                  ],
+                  Form(
+                    key: _formKey,
+                    child: Column(
+                      children: [
+                        AppTextField(
+                          label: 'Sandi lama',
+                          controller: _oldPassword,
+                          isPassword: true,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.password],
+                          errorText: error?.fieldError('old_password'),
+                          validator: (value) => (value == null || value.isEmpty)
+                              ? 'Sandi lama wajib diisi.'
+                              : null,
+                        ),
+                        const SizedBox(height: 14),
+                        AppTextField(
+                          label: 'Sandi baru',
+                          controller: _newPassword1,
+                          isPassword: true,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.newPassword],
+                          helperItems: _passwordRules,
+                          errorText: error?.fieldError('new_password1'),
+                          validator: (value) => (value == null || value.isEmpty)
+                              ? 'Sandi baru wajib diisi.'
+                              : null,
+                        ),
+                        const SizedBox(height: 14),
+                        AppTextField(
+                          label: 'Konfirmasi sandi baru',
+                          controller: _newPassword2,
+                          isPassword: true,
+                          helperText: 'Masukkan sandi yang sama seperti sebelumnya, untuk verifikasi.',
+                          errorText: error?.fieldError('new_password2'),
+                          validator: (value) => value != _newPassword1.text
+                              ? 'Kedua sandi tidak sama.'
+                              : null,
+                          onFieldSubmitted: (_) => _submit(),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
                   const SizedBox(height: 8),
                   AppButton(
                     label: 'Simpan Password Baru',

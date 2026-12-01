@@ -161,16 +161,19 @@ class MockAuthService implements AuthService {
     String username,
   ) {
     if (password != confirmation) return 'Kedua password tidak sama.';
-    if (password.length < 8)
+    if (password.length < 8) {
       return 'Password terlalu pendek, minimal 8 karakter.';
-    if (RegExp(r'^\d+$').hasMatch(password))
+    }
+    if (RegExp(r'^\d+$').hasMatch(password)) {
       return 'Password tidak boleh hanya angka.';
+    }
     if (username.isNotEmpty && password.toLowerCase().contains(username)) {
       return 'Password terlalu mirip dengan username.';
     }
     const common = {'password', '12345678', 'qwertyui', 'password1'};
-    if (common.contains(password.toLowerCase()))
+    if (common.contains(password.toLowerCase())) {
       return 'Password terlalu umum.';
+    }
     return null;
   }
 }

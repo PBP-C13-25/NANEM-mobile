@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/auth/auth_state.dart';
@@ -66,8 +66,12 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     final error = _error;
-    final generalMessage =
-        error?.formError(const ['first_name', 'username', 'password1', 'password2']);
+    final generalMessage = error?.formError(const [
+      'first_name',
+      'username',
+      'password1',
+      'password2',
+    ]);
 
     return Scaffold(
       appBar: const NanemAppBar(),
@@ -112,11 +116,11 @@ class _RegisterPageState extends State<RegisterPage> {
                           isPassword: true,
                           textInputAction: TextInputAction.next,
                           autofillHints: const [AutofillHints.newPassword],
-                          helperText:
-                              'Minimal 8 karakter, tidak hanya angka, dan tidak mirip username.',
+                          helperText: 'Minimal 8 karakter, tidak hanya angka, dan tidak mirip username.',
                           errorText: error?.fieldError('password1'),
-                          validator: (value) =>
-                              (value == null || value.isEmpty) ? 'Password wajib diisi.' : null,
+                          validator: (value) => (value == null || value.isEmpty)
+                              ? 'Password wajib diisi.'
+                              : null,
                         ),
                         const SizedBox(height: 14),
                         AppTextField(
@@ -124,15 +128,20 @@ class _RegisterPageState extends State<RegisterPage> {
                           controller: _password2,
                           isPassword: true,
                           errorText: error?.fieldError('password2'),
-                          validator: (value) =>
-                              value != _password1.text ? 'Kedua password tidak sama.' : null,
+                          validator: (value) => value != _password1.text
+                              ? 'Kedua password tidak sama.'
+                              : null,
                           onFieldSubmitted: (_) => _submit(),
                         ),
                       ],
                     ),
                   ),
                 ),
-                AuthSubmitButton(label: 'Daftar', loading: _loading, onPressed: _submit),
+                AuthSubmitButton(
+                  label: 'Daftar',
+                  loading: _loading,
+                  onPressed: _submit,
+                ),
                 AuthSwitch(
                   text: 'Sudah punya akun?',
                   action: 'Masuk',

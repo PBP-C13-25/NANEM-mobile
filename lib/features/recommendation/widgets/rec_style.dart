@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Warna khusus halaman hasil & detail riwayat, dari history-detail.css web.
 class RecStyle {

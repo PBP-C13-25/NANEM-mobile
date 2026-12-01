@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/widgets.dart';
 import '../models/plant_recommendation.dart';
@@ -44,8 +44,9 @@ class _PlantListSectionState extends State<PlantListSection> {
     final result = <String, String>{};
     for (final plant in widget.plants) {
       final code = plant.category;
-      if (code != null)
+      if (code != null) {
         result.putIfAbsent(code, () => plant.categoryLabel ?? code);
+      }
     }
     return result;
   }

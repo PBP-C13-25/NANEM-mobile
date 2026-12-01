@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/api/api_exception.dart';
@@ -54,7 +54,10 @@ class _LoginPageState extends State<LoginPage> {
     try {
       await AuthState.instance.login(_username.text.trim(), _password.text);
       if (!mounted) return;
-      showToast(context, 'Selamat datang, ${AuthState.instance.user!.displayName}!');
+      showToast(
+        context,
+        'Selamat datang, ${AuthState.instance.user!.displayName}!',
+      );
       if (route != null && !route.isFirst) navigator.pop(true);
     } on ApiException catch (error) {
       if (!mounted) return;
@@ -99,7 +102,8 @@ class _LoginPageState extends State<LoginPage> {
               children: [
                 if (Config.useMock) ...[
                   const AppAlert(
-                    message: 'Mode mock. Akun contoh: jihan / nanem123 (user), '
+                    message:
+                        'Mode mock. Akun contoh: jihan / nanem123 (user), '
                         'admin / nanem123 (admin).',
                   ),
                   const SizedBox(height: 16),
@@ -120,7 +124,9 @@ class _LoginPageState extends State<LoginPage> {
                           autofillHints: const [AutofillHints.username],
                           errorText: error?.fieldError('username'),
                           validator: (value) =>
-                              (value == null || value.trim().isEmpty) ? 'Username wajib diisi.' : null,
+                              (value == null || value.trim().isEmpty)
+                              ? 'Username wajib diisi.'
+                              : null,
                         ),
                         const SizedBox(height: 14),
                         AppTextField(
@@ -129,8 +135,9 @@ class _LoginPageState extends State<LoginPage> {
                           isPassword: true,
                           autofillHints: const [AutofillHints.password],
                           errorText: error?.fieldError('password'),
-                          validator: (value) =>
-                              (value == null || value.isEmpty) ? 'Password wajib diisi.' : null,
+                          validator: (value) => (value == null || value.isEmpty)
+                              ? 'Password wajib diisi.'
+                              : null,
                           onFieldSubmitted: (_) => _submit(),
                         ),
                       ],

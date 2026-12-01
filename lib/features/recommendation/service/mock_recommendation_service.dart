@@ -83,16 +83,18 @@ class MockRecommendationService implements RecommendationService {
     final errors = <String, List<String>>{};
     final name = input.landName.trim();
     if (name.isEmpty) errors['land_name'] = ['Nama lahan wajib diisi.'];
-    if (name.length > 100)
+    if (name.length > 100) {
       errors['land_name'] = ['Nama lahan maksimal 100 karakter.'];
+    }
     if (input.latitude < -90 || input.latitude > 90) {
       errors['latitude'] = ['Latitude harus di antara -90 dan 90.'];
     }
     if (input.longitude < -180 || input.longitude > 180) {
       errors['longitude'] = ['Longitude harus di antara -180 dan 180.'];
     }
-    if (input.landArea <= 0)
+    if (input.landArea <= 0) {
       errors['land_area'] = ['Luas lahan harus lebih dari 0.'];
+    }
     if (!PlantingMedium.options.any(
       (option) => option.code == input.plantingMedium,
     )) {

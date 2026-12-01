@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_services.dart';
 import '../../../app/routes.dart';
@@ -64,7 +64,8 @@ class HistoryDetailPage extends StatefulWidget {
     final popped = await Navigator.of(context)
         .pushNamed(Routes.historyDetail, arguments: (historyId, fromList));
     final result = popped is String ? popped : null;
-    if (!isRemoved(result) || !context.mounted) return result;
+    if (!isRemoved(result)) return result;
+    if (!context.mounted) return result;
 
     // Future push selesai begitu pop dipanggil, saat animasi tutup halaman
     // detail masih berjalan. Toast baru dimunculkan setelah animasinya selesai.
@@ -84,12 +85,14 @@ class HistoryDetailPage extends StatefulWidget {
 
   static Future<void> _waitForTransition(BuildContext context) async {
     final animation = ModalRoute.of(context)?.secondaryAnimation;
-    if (animation == null || animation.status == AnimationStatus.dismissed)
+    if (animation == null || animation.status == AnimationStatus.dismissed) {
       return;
+    }
     final done = Completer<void>();
     void listener(AnimationStatus status) {
-      if (status == AnimationStatus.dismissed && !done.isCompleted)
+      if (status == AnimationStatus.dismissed && !done.isCompleted) {
         done.complete();
+      }
     }
 
     animation.addStatusListener(listener);
@@ -112,10 +115,9 @@ class _HistoryDetailPageState extends State<HistoryDetailPage> {
   /// Sudah menutup halaman ini? Mencegah pop dua kali dan setState setelahnya.
   bool _leaving = false;
 
-  bool get _active => mounted && !_leaving;
-
   void _leave(String result) {
-    if (!_active) return;
+    if (!mounted) return;
+    if (_leaving) return;
     _leaving = true;
     Navigator.of(context).pop(result);
   }
@@ -138,13 +140,15 @@ class _HistoryDetailPageState extends State<HistoryDetailPage> {
   }
 
   Future<void> _load() async {
-    if (!_active) return;
+    if (!mounted) return;
+    if (_leaving) return;
     setState(() => _error = null);
     try {
       final item = await AppServices.history.detail(widget.historyId);
-      if (_active) setState(() => _item = item);
+      if (mounted && !_leaving) setState(() => _item = item);
     } on ApiException catch (error) {
-      if (!_active) return;
+      if (!mounted) return;
+      if (_leaving) return;
       if (_handleGone(error)) return;
       if (error.isUnauthorized) showApiError(context, error);
       setState(() => _error = error);
@@ -165,18 +169,22 @@ class _HistoryDetailPageState extends State<HistoryDetailPage> {
       context,
       initialValue: item.landName,
     );
-    if (newName == null || newName == item.landName || !_active) return;
+    if (newName == null || newName == item.landName || !mounted) return;
+    if (_leaving) return;
 
     setState(() => _busy = true);
     try {
       final savedName = await AppServices.history.rename(item.id, newName);
-      if (!_active) return;
+      if (!mounted) return;
+      if (_leaving) return;
       setState(() => _item = item.copyWith(landName: savedName));
       showToast(context, 'Nama lahan diubah.');
     } on ApiException catch (error) {
-      if (_active && !_handleGone(error)) showApiError(context, error);
+      if (mounted && !_leaving && !_handleGone(error)) {
+        showApiError(context, error);
+      }
     } finally {
-      if (_active) setState(() => _busy = false);
+      if (mounted && !_leaving) setState(() => _busy = false);
     }
   }
 
@@ -191,16 +199,19 @@ class _HistoryDetailPageState extends State<HistoryDetailPage> {
       confirmLabel: 'Ya, hapus',
       danger: true,
     );
-    if (!confirmed || !_active) return;
+    if (!confirmed || !mounted) return;
+    if (_leaving) return;
 
     setState(() => _busy = true);
     try {
       await AppServices.history.delete(item.id);
       _leave(HistoryDetailPage.deleted);
     } on ApiException catch (error) {
-      if (_active && !_handleGone(error)) showApiError(context, error);
+      if (mounted && !_leaving && !_handleGone(error)) {
+        showApiError(context, error);
+      }
     } finally {
-      if (_active) setState(() => _busy = false);
+      if (mounted && !_leaving) setState(() => _busy = false);
     }
   }
 
