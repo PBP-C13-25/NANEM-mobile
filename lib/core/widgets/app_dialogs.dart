@@ -81,9 +81,15 @@ class AppDialogContent extends StatelessWidget {
                     height: 48,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: danger ? AppColors.dangerSoft : AppColors.primarySoft,
+                      color: danger
+                          ? AppColors.dangerSoft
+                          : AppColors.primarySoft,
                     ),
-                    child: Icon(icon, size: 22, color: danger ? AppColors.danger : AppColors.primary),
+                    child: Icon(
+                      icon,
+                      size: 22,
+                      color: danger ? AppColors.danger : AppColors.primary,
+                    ),
                   ),
                   const SizedBox(height: 14),
                 ],
@@ -113,7 +119,11 @@ class AppDialogContent extends StatelessWidget {
                       ],
                     ),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 14.7, height: 1.5, color: AppColors.muted),
+                    style: const TextStyle(
+                      fontSize: 14.7,
+                      height: 1.5,
+                      color: AppColors.muted,
+                    ),
                   ),
                 ],
                 if (body != null) ...[
@@ -166,7 +176,9 @@ Future<T?> showAppDialog<T>(
       backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
         child: builder(dialogContext),
@@ -259,7 +271,9 @@ class _RenameDialog extends StatefulWidget {
 
 class _RenameDialogState extends State<_RenameDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _controller = TextEditingController(text: widget.initialValue);
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialValue,
+  );
 
   @override
   void dispose() {
@@ -350,7 +364,11 @@ Future<T> runWithLoading<T>(
               Text(
                 text,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 14.7, height: 1.5, color: AppColors.muted),
+                style: const TextStyle(
+                  fontSize: 14.7,
+                  height: 1.5,
+                  color: AppColors.muted,
+                ),
               ),
             ],
           ],

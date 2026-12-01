@@ -59,7 +59,14 @@ class AppCard extends StatelessWidget {
           ),
         ),
       if (text != null)
-        Text(text!, style: const TextStyle(fontSize: 15, color: AppColors.muted, height: 1.45)),
+        Text(
+          text!,
+          style: const TextStyle(
+            fontSize: 15,
+            color: AppColors.muted,
+            height: 1.45,
+          ),
+        ),
       ?child,
       if (actions.isNotEmpty)
         Wrap(
@@ -98,7 +105,11 @@ class AppCard extends StatelessWidget {
         border: Border.all(color: AppColors.border),
         borderRadius: BorderRadius.circular(AppRadius.card),
         boxShadow: const [
-          BoxShadow(color: Color(0x0F1E2814), blurRadius: 30, offset: Offset(0, 10)),
+          BoxShadow(
+            color: Color(0x0F1E2814),
+            blurRadius: 30,
+            offset: Offset(0, 10),
+          ),
         ],
       ),
       child: onTap == null
@@ -117,6 +128,8 @@ class AppCard extends StatelessWidget {
   /// Jarak antar bagian: judul → teks 8px, sisanya 20px (mengikuti CSS).
   double _gapBefore(List<Widget> children, int index) {
     final afterTitle = title != null && index == 1;
-    return afterTitle ? 8 : (footer != null && index == children.length - 1 ? 16 : 20);
+    return afterTitle
+        ? 8
+        : (footer != null && index == children.length - 1 ? 16 : 20);
   }
 }

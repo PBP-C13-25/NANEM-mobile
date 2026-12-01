@@ -16,7 +16,8 @@ class AppTheme {
       onSurface: AppColors.text,
     );
 
-    OutlineInputBorder inputBorder(Color color, {double width = 1}) => OutlineInputBorder(
+    OutlineInputBorder inputBorder(Color color, {double width = 1}) =>
+        OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
           borderSide: BorderSide(color: color, width: width),
         );
@@ -44,9 +45,14 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: WidgetStateColor.resolveWith(
-          (states) => states.contains(WidgetState.focused) ? AppColors.surface : AppColors.inputFill,
+          (states) => states.contains(WidgetState.focused)
+              ? AppColors.surface
+              : AppColors.inputFill,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 13,
+        ),
         hintStyle: const TextStyle(color: AppColors.muted),
         helperStyle: const TextStyle(color: AppColors.muted, fontSize: 12.8),
         errorStyle: const TextStyle(color: AppColors.danger, fontSize: 13.6),

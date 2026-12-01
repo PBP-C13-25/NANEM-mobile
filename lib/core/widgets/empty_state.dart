@@ -82,7 +82,11 @@ class EmptyState extends StatelessWidget {
                     child: Text(
                       text!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 15, height: 1.55, color: AppColors.muted),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        height: 1.55,
+                        color: AppColors.muted,
+                      ),
                     ),
                   ),
                 ],
@@ -117,8 +121,14 @@ class _DashedBorderPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     const half = _strokeWidth / 2;
-    final rect = Rect.fromLTWH(half, half, size.width - _strokeWidth, size.height - _strokeWidth);
-    final path = Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)));
+    final rect = Rect.fromLTWH(
+      half,
+      half,
+      size.width - _strokeWidth,
+      size.height - _strokeWidth,
+    );
+    final path = Path()
+      ..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)));
 
     for (final metric in path.computeMetrics()) {
       var distance = 0.0;

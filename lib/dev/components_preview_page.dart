@@ -28,17 +28,26 @@ class _ComponentsPreviewPageState extends State<ComponentsPreviewPage> {
     final ok = await showConfirmDialog(
       context,
       title: danger ? 'Hapus riwayat?' : 'Simpan perubahan?',
-      message: danger ? 'Riwayat ini akan dihapus permanen:' : 'Perubahan akan langsung disimpan.',
+      message: danger
+          ? 'Riwayat ini akan dihapus permanen:'
+          : 'Perubahan akan langsung disimpan.',
       item: danger ? 'Kebun belakang' : null,
       confirmLabel: danger ? 'Ya, hapus' : 'Ya, lanjut',
       danger: danger,
     );
     if (!mounted) return;
-    showToast(context, ok ? 'Dikonfirmasi.' : 'Dibatalkan.', type: MessageType.info);
+    showToast(
+      context,
+      ok ? 'Dikonfirmasi.' : 'Dibatalkan.',
+      type: MessageType.info,
+    );
   }
 
   Future<void> _rename() async {
-    final name = await showRenameDialog(context, initialValue: 'Kebun belakang');
+    final name = await showRenameDialog(
+      context,
+      initialValue: 'Kebun belakang',
+    );
     if (!mounted || name == null) return;
     showToast(context, 'Nama lahan diubah menjadi "$name".');
   }
@@ -68,11 +77,31 @@ class _ComponentsPreviewPageState extends State<ComponentsPreviewPage> {
               runSpacing: 8,
               children: [
                 AppButton(label: 'Primary', onPressed: () {}),
-                AppButton(label: 'Danger', variant: AppButtonVariant.danger, onPressed: () {}),
-                AppButton(label: 'Dark', variant: AppButtonVariant.dark, onPressed: () {}),
-                AppButton(label: 'Ghost', variant: AppButtonVariant.ghost, onPressed: () {}),
-                AppButton(label: 'Outline', variant: AppButtonVariant.outline, onPressed: () {}),
-                AppButton(label: 'Ikon', icon: AppIcons.search, onPressed: () {}),
+                AppButton(
+                  label: 'Danger',
+                  variant: AppButtonVariant.danger,
+                  onPressed: () {},
+                ),
+                AppButton(
+                  label: 'Dark',
+                  variant: AppButtonVariant.dark,
+                  onPressed: () {},
+                ),
+                AppButton(
+                  label: 'Ghost',
+                  variant: AppButtonVariant.ghost,
+                  onPressed: () {},
+                ),
+                AppButton(
+                  label: 'Outline',
+                  variant: AppButtonVariant.outline,
+                  onPressed: () {},
+                ),
+                AppButton(
+                  label: 'Ikon',
+                  icon: AppIcons.search,
+                  onPressed: () {},
+                ),
                 const AppButton(label: 'Nonaktif', onPressed: null),
                 AppButton(
                   label: _loading ? 'Menyimpan...' : 'Loading (klik)',
@@ -101,14 +130,17 @@ class _ComponentsPreviewPageState extends State<ComponentsPreviewPage> {
                     label: 'Nama lahan',
                     hint: 'Contoh: Kebun belakang rumah',
                     helperText: 'Maksimal 100 karakter.',
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Nama lahan wajib diisi.' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Nama lahan wajib diisi.'
+                        : null,
                   ),
                   const SizedBox(height: 14),
                   const AppTextField(
                     label: 'Luas lahan',
                     suffixText: 'm²',
-                    keyboardType: TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                   ),
                   const SizedBox(height: 14),
                   const AppTextField(label: 'Kata sandi', isPassword: true),
@@ -129,11 +161,20 @@ class _ComponentsPreviewPageState extends State<ComponentsPreviewPage> {
             title: 'AppAlert',
             child: Column(
               children: [
-                AppAlert(message: 'Akun berhasil dibuat.', type: MessageType.success),
+                AppAlert(
+                  message: 'Akun berhasil dibuat.',
+                  type: MessageType.success,
+                ),
                 SizedBox(height: 8),
-                AppAlert(message: 'Username atau kata sandi salah.', type: MessageType.error),
+                AppAlert(
+                  message: 'Username atau kata sandi salah.',
+                  type: MessageType.error,
+                ),
                 SizedBox(height: 8),
-                AppAlert(message: 'Data cuaca mungkin belum lengkap.', type: MessageType.warning),
+                AppAlert(
+                  message: 'Data cuaca mungkin belum lengkap.',
+                  type: MessageType.warning,
+                ),
                 SizedBox(height: 8),
                 AppAlert(message: 'Hasil rekomendasi tidak dapat diubah.'),
               ],
@@ -150,7 +191,11 @@ class _ComponentsPreviewPageState extends State<ComponentsPreviewPage> {
                     label: type.name,
                     variant: AppButtonVariant.outline,
                     size: AppButtonSize.sm,
-                    onPressed: () => showToast(context, 'Contoh pesan ${type.name}.', type: type),
+                    onPressed: () => showToast(
+                      context,
+                      'Contoh pesan ${type.name}.',
+                      type: type,
+                    ),
                   ),
               ],
             ),
@@ -191,7 +236,11 @@ class _ComponentsPreviewPageState extends State<ComponentsPreviewPage> {
               title: 'Masuk',
               text: 'Masuk untuk menyimpan riwayat rekomendasi.',
               actions: [
-                AppButton(label: 'Batal', variant: AppButtonVariant.ghost, onPressed: () {}),
+                AppButton(
+                  label: 'Batal',
+                  variant: AppButtonVariant.ghost,
+                  onPressed: () {},
+                ),
                 AppButton(label: 'Masuk', onPressed: () {}),
               ],
               footer: const Text('Belum punya akun? Daftar'),
@@ -218,7 +267,8 @@ class _ComponentsPreviewPageState extends State<ComponentsPreviewPage> {
               title: 'Belum ada riwayat',
               text: 'Hasil rekomendasi yang kamu simpan bakal muncul di sini.',
               actionLabel: 'Cari Rekomendasi',
-              onAction: () => showToast(context, 'Tombol ditekan.', type: MessageType.info),
+              onAction: () =>
+                  showToast(context, 'Tombol ditekan.', type: MessageType.info),
             ),
           ),
           const SizedBox(height: 32),

@@ -20,7 +20,9 @@ class AppSpinner extends StatelessWidget {
       child: CircularProgressIndicator(
         strokeWidth: size >= 32 ? 3 : 2,
         color: spinnerColor,
-        backgroundColor: color == null ? AppColors.border : spinnerColor.withAlpha(60),
+        backgroundColor: color == null
+            ? AppColors.border
+            : spinnerColor.withAlpha(60),
       ),
     );
   }

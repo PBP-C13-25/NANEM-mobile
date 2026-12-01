@@ -78,9 +78,12 @@ class _ToastCard extends StatefulWidget {
   State<_ToastCard> createState() => _ToastCardState();
 }
 
-class _ToastCardState extends State<_ToastCard> with SingleTickerProviderStateMixin {
-  late final AnimationController _progress =
-      AnimationController(vsync: this, duration: widget.duration)..forward();
+class _ToastCardState extends State<_ToastCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _progress = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+  )..forward();
 
   @override
   void dispose() {
@@ -91,14 +94,26 @@ class _ToastCardState extends State<_ToastCard> with SingleTickerProviderStateMi
   @override
   Widget build(BuildContext context) {
     final (background, foreground, iconColor) = switch (widget.type) {
-      MessageType.success => (AppColors.toastSuccess, Colors.white, AppColors.toastSuccess),
-      MessageType.error => (AppColors.toastError, Colors.white, AppColors.toastError),
-      MessageType.info => (AppColors.toastInfo, Colors.white, AppColors.toastInfo),
+      MessageType.success => (
+        AppColors.toastSuccess,
+        Colors.white,
+        AppColors.toastSuccess,
+      ),
+      MessageType.error => (
+        AppColors.toastError,
+        Colors.white,
+        AppColors.toastError,
+      ),
+      MessageType.info => (
+        AppColors.toastInfo,
+        Colors.white,
+        AppColors.toastInfo,
+      ),
       MessageType.warning => (
-          AppColors.toastWarning,
-          AppColors.toastWarningText,
-          AppColors.toastWarningIcon,
-        ),
+        AppColors.toastWarning,
+        AppColors.toastWarningText,
+        AppColors.toastWarningIcon,
+      ),
     };
 
     return Container(
@@ -106,7 +121,11 @@ class _ToastCardState extends State<_ToastCard> with SingleTickerProviderStateMi
         color: background,
         borderRadius: BorderRadius.circular(AppRadius.box),
         boxShadow: const [
-          BoxShadow(color: Color(0x38141E0F), blurRadius: 30, offset: Offset(0, 12)),
+          BoxShadow(
+            color: Color(0x38141E0F),
+            blurRadius: 30,
+            offset: Offset(0, 12),
+          ),
         ],
       ),
       child: ClipRRect(
@@ -121,7 +140,10 @@ class _ToastCardState extends State<_ToastCard> with SingleTickerProviderStateMi
                   Container(
                     width: 32,
                     height: 32,
-                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
                     child: Icon(widget.type.icon, size: 18, color: iconColor),
                   ),
                   const SizedBox(width: 14),
