@@ -16,7 +16,7 @@ import 'package:nanem_mobile/features/auth/service/auth_service.dart';
 import 'package:nanem_mobile/features/auth/service/mock_auth_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'test_helpers.dart';
+import '../../helpers/test_helpers.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

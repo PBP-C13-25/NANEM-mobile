@@ -15,7 +15,7 @@ import 'package:nanem_mobile/features/recommendation/service/mock_recommendation
 import 'package:nanem_mobile/features/recommendation/service/recommendation_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'test_helpers.dart';
+import '../../helpers/test_helpers.dart';
 
 const input = RecommendationInput(
   landName: 'Kebun Belakang',

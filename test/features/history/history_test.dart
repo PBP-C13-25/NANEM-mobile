@@ -15,7 +15,7 @@ import 'package:nanem_mobile/features/history/service/history_service.dart';
 import 'package:nanem_mobile/features/history/service/mock_history_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'test_helpers.dart';
+import '../../helpers/test_helpers.dart';
 
 const budi = AppUser(id: 10, username: 'budi', firstName: 'Budi');
 const sari = AppUser(id: 11, username: 'sari', firstName: 'Sari');
