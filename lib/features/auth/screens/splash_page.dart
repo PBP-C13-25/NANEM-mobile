@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/auth/auth_state.dart';
 import '../../../core/widgets/widgets.dart';
 
 /// Splash: cek sesi lalu masuk ke Beranda — PIC: Jihan.
-/// TODO (Jihan): restoreSession() memanggil GET /api/auth/me/.
+/// restoreSession() memuat token tersimpan lalu memanggil GET /api/auth/me/.
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
 

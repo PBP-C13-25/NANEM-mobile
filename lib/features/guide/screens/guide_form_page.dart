@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/widgets.dart';
 
@@ -14,7 +14,8 @@ class GuideFormPage extends StatelessWidget {
     return PlaceholderPage(
       title: 'Form Panduan',
       pic: 'Nicholas',
-      description: 'form panduan tanaman #$plantId → POST/PATCH /api/plants/$plantId/guide/.',
+      description:
+          'form panduan tanaman #$plantId → POST/PATCH /api/plants/$plantId/guide/.',
     );
   }
 }
