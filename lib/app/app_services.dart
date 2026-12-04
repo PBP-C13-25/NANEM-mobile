@@ -4,6 +4,8 @@ import '../features/auth/service/auth_service.dart';
 import '../features/auth/service/mock_auth_service.dart';
 import '../features/history/service/history_service.dart';
 import '../features/history/service/mock_history_service.dart';
+import '../features/profile/service/mock_profile_service.dart';
+import '../features/profile/service/profile_service.dart';
 import '../features/recommendation/service/mock_recommendation_service.dart';
 import '../features/recommendation/service/recommendation_service.dart';
 
@@ -15,6 +17,7 @@ import '../features/recommendation/service/recommendation_service.dart';
 ///
 /// Anggota lain menambahkan service modulnya di sini dengan pola yang sama,
 /// memakai [client] yang sama supaya token login ikut terkirim.
+
 class AppServices {
   AppServices._();
 
@@ -31,4 +34,8 @@ class AppServices {
   static final HistoryService history = Config.useMock
       ? MockHistoryService()
       : HttpHistoryService(client);
+
+  static final ProfileService profile = Config.useMock
+      ? MockProfileService()
+      : HttpProfileService(client);
 }
