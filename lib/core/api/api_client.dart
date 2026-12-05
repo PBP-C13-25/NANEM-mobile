@@ -155,4 +155,22 @@ class ApiClient {
     }
     throw ApiException.fromResponse(status, data);
   }
+
+  Future<dynamic> multipartBytes(
+    String path, {
+    String method = 'POST',
+    Map<String, String> fields = const {},
+    Uint8List? photoBytes,
+    String filename = 'upload.jpg',
+  }) async {
+    final request = http.MultipartRequest(method, _uri(path))
+      ..headers.addAll(_headers())
+      ..fields.addAll(fields);
+    if (photoBytes != null) {
+      request.files.add(
+        http.MultipartFile.fromBytes('photo', photoBytes, filename: filename),
+      );
+    }
+    return _handle(await _dispatch(request));
+  }
 }
