@@ -2,7 +2,11 @@ import 'package:flutter/foundation.dart';
 
 /// Data user yang sedang login (dari GET /api/auth/me/).
 class AppUser {
-  const AppUser({required this.id, required this.username, this.isStaff = false});
+  const AppUser({
+    required this.id,
+    required this.username,
+    this.isStaff = false,
+  });
 
   final int id;
   final String username;
@@ -11,10 +15,10 @@ class AppUser {
   final bool isStaff;
 
   factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
-        id: json['id'] as int,
-        username: json['username'] as String,
-        isStaff: json['is_staff'] == true,
-      );
+    id: json['id'] as int,
+    username: json['username'] as String,
+    isStaff: json['is_staff'] == true,
+  );
 }
 
 /// Status login yang dipakai SEMUA modul — PIC: Jihan.

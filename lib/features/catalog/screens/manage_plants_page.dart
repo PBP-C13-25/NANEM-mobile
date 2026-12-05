@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/widgets/widgets.dart';
@@ -21,11 +21,14 @@ class ManagePlantsPage extends StatelessWidget {
         ),
         PlaceholderLink(
           'Edit tanaman #1',
-          () => Navigator.of(context).pushNamed(Routes.adminPlantForm, arguments: 1),
+          () =>
+              Navigator.of(context)
+                  .pushNamed(Routes.adminPlantForm, arguments: 1),
         ),
         PlaceholderLink(
           'Atur panduan tanaman #1',
-          () => Navigator.of(context).pushNamed(Routes.adminGuides, arguments: 1),
+          () =>
+              Navigator.of(context).pushNamed(Routes.adminGuides, arguments: 1),
         ),
       ],
     );

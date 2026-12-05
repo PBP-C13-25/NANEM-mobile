@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_icons.dart';
 import '../core/widgets/app_bottom_nav.dart';
@@ -58,7 +58,11 @@ class _HomeShellState extends State<HomeShell> {
     RecommendationFormPage(),
     AccessGuard(access: Access.user, child: CatalogPage()),
     AccessGuard(access: Access.user, child: CollectionFeedPage()),
-    AccessGuard(access: Access.user, guestFallback: LoginPage(), child: ProfilePage()),
+    AccessGuard(
+      access: Access.user,
+      guestFallback: LoginPage(),
+      child: ProfilePage(),
+    ),
   ];
 
   static const List<AppBottomNavItem> _items = [
@@ -97,7 +101,9 @@ class _HomeShellState extends State<HomeShell> {
       },
       child: Scaffold(
         // IndexedStack: isi & posisi scroll tiap tab tetap tersimpan saat pindah tab
-        body: TabScope(child: IndexedStack(index: _index, children: _pages)),
+        body: TabScope(
+          child: IndexedStack(index: _index, children: _pages),
+        ),
         bottomNavigationBar: AppBottomNav(
           items: _items,
           currentIndex: _index,

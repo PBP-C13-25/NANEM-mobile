@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
@@ -124,7 +124,9 @@ class _AppTextFieldState extends State<AppTextField> {
                 : Icon(widget.prefixIcon, size: 20, color: AppColors.muted),
             suffixIcon: widget.isPassword
                 ? IconButton(
-                    tooltip: _obscure ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi',
+                    tooltip: _obscure
+                        ? 'Tampilkan kata sandi'
+                        : 'Sembunyikan kata sandi',
                     icon: Icon(
                       _obscure ? AppIcons.visibility : AppIcons.visibilityOff,
                       size: 20,

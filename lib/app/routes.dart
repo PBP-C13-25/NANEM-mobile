@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/widgets/widgets.dart';
 import '../features/auth/screens/login_page.dart';
@@ -48,20 +48,26 @@ class Routes {
   // Katalog — Bobby
   static const String plantDetail = '/plants/detail'; // arguments: int plantId
   static const String adminPlants = '/admin/plants';
-  static const String adminPlantForm = '/admin/plants/form'; // arguments: int? (null = tambah)
+  static const String adminPlantForm =
+      '/admin/plants/form'; // arguments: int? (null = tambah)
 
   // Panduan — Nicholas
-  static const String adminGuides = '/admin/guides'; // arguments: int? plantId (opsional)
-  static const String adminGuideForm = '/admin/guides/form'; // arguments: int plantId
+  static const String adminGuides =
+      '/admin/guides'; // arguments: int? plantId (opsional)
+  static const String adminGuideForm =
+      '/admin/guides/form'; // arguments: int plantId
 
   // Koleksi — Zhafira
-  static const String collectionDetail = '/collections/detail'; // arguments: int id
-  static const String collectionForm = '/collections/form'; // arguments: int? (null = buat)
+  static const String collectionDetail =
+      '/collections/detail'; // arguments: int id
+  static const String collectionForm =
+      '/collections/form'; // arguments: int? (null = buat)
 
   // Profil — Hafidz
   static const String profileEdit = '/profile/edit';
   static const String profileSearch = '/profile/search';
-  static const String profileUser = '/profile/user'; // arguments: String username
+  static const String profileUser =
+      '/profile/user'; // arguments: String username
 
   // Khusus development: katalog komponen (menu muncul hanya di mode debug)
   static const String devComponents = '/dev/components';
@@ -78,19 +84,46 @@ class Routes {
       Routes.login => (const LoginPage(), Access.all),
       Routes.register => (const RegisterPage(), Access.all),
       Routes.password => (const PasswordPage(), Access.user),
-      Routes.recommendationResult => (const RecommendationResultPage(), Access.all),
+      Routes.recommendationResult => (
+        const RecommendationResultPage(),
+        Access.all,
+      ),
       Routes.history => (const HistoryListPage(), Access.user),
-      Routes.historyDetail => (HistoryDetailPage(historyId: args as int), Access.user),
-      Routes.plantDetail => (PlantDetailPage(plantId: args as int), Access.user),
+      Routes.historyDetail => (
+        HistoryDetailPage(historyId: args as int),
+        Access.user,
+      ),
+      Routes.plantDetail => (
+        PlantDetailPage(plantId: args as int),
+        Access.user,
+      ),
       Routes.adminPlants => (const ManagePlantsPage(), Access.admin),
-      Routes.adminPlantForm => (PlantFormPage(plantId: args as int?), Access.admin),
-      Routes.adminGuides => (ManageGuidesPage(plantId: args as int?), Access.admin),
-      Routes.adminGuideForm => (GuideFormPage(plantId: args as int), Access.admin),
-      Routes.collectionDetail => (CollectionDetailPage(postId: args as int), Access.user),
-      Routes.collectionForm => (CollectionFormPage(postId: args as int?), Access.user),
+      Routes.adminPlantForm => (
+        PlantFormPage(plantId: args as int?),
+        Access.admin,
+      ),
+      Routes.adminGuides => (
+        ManageGuidesPage(plantId: args as int?),
+        Access.admin,
+      ),
+      Routes.adminGuideForm => (
+        GuideFormPage(plantId: args as int),
+        Access.admin,
+      ),
+      Routes.collectionDetail => (
+        CollectionDetailPage(postId: args as int),
+        Access.user,
+      ),
+      Routes.collectionForm => (
+        CollectionFormPage(postId: args as int?),
+        Access.user,
+      ),
       Routes.profileEdit => (const EditProfilePage(), Access.user),
       Routes.profileSearch => (const UserSearchPage(), Access.user),
-      Routes.profileUser => (UserProfilePage(username: args as String), Access.user),
+      Routes.profileUser => (
+        UserProfilePage(username: args as String),
+        Access.user,
+      ),
       Routes.devComponents => (const ComponentsPreviewPage(), Access.all),
       _ => (const _NotFoundPage(), Access.all),
     };

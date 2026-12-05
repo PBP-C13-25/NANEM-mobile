@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/widgets/widgets.dart';
@@ -23,7 +23,9 @@ class ManageGuidesPage extends StatelessWidget {
       links: [
         PlaceholderLink(
           'Tambah/edit panduan tanaman #$targetId',
-          () => Navigator.of(context).pushNamed(Routes.adminGuideForm, arguments: targetId),
+          () =>
+              Navigator.of(context)
+                  .pushNamed(Routes.adminGuideForm, arguments: targetId),
         ),
       ],
     );
