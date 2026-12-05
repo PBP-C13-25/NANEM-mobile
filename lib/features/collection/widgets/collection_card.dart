@@ -4,12 +4,14 @@ import '../../../app/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../models/plant_collection.dart';
+import 'platform_network_image.dart';
 
 class CollectionCard extends StatelessWidget {
   final PlantCollection? post;
   final bool isOwner;
   final VoidCallback? onToggleLike;
   final VoidCallback? onDeleteConfirmed;
+  final VoidCallback? onEditSuccess;
   final bool isDetailView;
 
   // Parameter kompatibilitas placeholder modul Profile
@@ -22,6 +24,7 @@ class CollectionCard extends StatelessWidget {
     this.isOwner = false,
     this.onToggleLike,
     this.onDeleteConfirmed,
+    this.onEditSuccess,
     this.isDetailView = false,
     this.postId,
     this.ownerUsername,
@@ -96,6 +99,15 @@ class CollectionCard extends StatelessWidget {
     );
   }
 
+  Future<void> _openDetail(BuildContext context, int id) async {
+    if (isDetailView) return;
+    final changed = await Navigator.of(context)
+        .pushNamed(Routes.collectionDetail, arguments: id);
+    if (changed == true) {
+      onEditSuccess?.call();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (post == null) {
@@ -134,10 +146,8 @@ class CollectionCard extends StatelessWidget {
     }
     final currentPost = post!;
     return GestureDetector(
-      onTap: isDetailView
-          ? null
-          : () => Navigator.of(context)
-                .pushNamed(Routes.collectionDetail, arguments: currentPost.id),
+      behavior: HitTestBehavior.opaque,
+      onTap: isDetailView ? null : () => _openDetail(context, currentPost.id),
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.surface,
@@ -149,26 +159,36 @@ class CollectionCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Foto Tanaman (rasio 4:3, radius 12px)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.box),
-              child: AspectRatio(
-                aspectRatio: 4 / 3,
-                child: Image.network(
-                  currentPost.photoUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Container(
-                    color: AppColors.hover,
-                    child: const Icon(
-                      AppIcons.leaf,
-                      size: 36,
-                      color: AppColors.muted,
+            MouseRegion(
+              cursor: isDetailView
+                  ? SystemMouseCursors.basic
+                  : SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: isDetailView
+                    ? null
+                    : () => _openDetail(context, currentPost.id),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.box),
+                  child: AspectRatio(
+                    aspectRatio: 4 / 3,
+                    child: IgnorePointer(
+                      child: PlatformNetworkImage(
+                        imageUrl: currentPost.photoUrl,
+                        fallback: Container(
+                          color: AppColors.hover,
+                          child: const Icon(
+                            AppIcons.leaf,
+                            size: 36,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
             const SizedBox(height: 12),
-
             // Tombol Like (.btn-like)
             InkWell(
               onTap: onToggleLike,
@@ -278,10 +298,15 @@ class CollectionCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   OutlinedButton(
-                    onPressed: () => Navigator.of(context).pushNamed(
-                      Routes.collectionForm,
-                      arguments: currentPost.id,
-                    ),
+                    onPressed: () async {
+                      final updated = await Navigator.of(context).pushNamed(
+                        Routes.collectionForm,
+                        arguments: currentPost.id,
+                      );
+                      if (updated == true) {
+                        onEditSuccess?.call();
+                      }
+                    },
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
                       side: const BorderSide(color: AppColors.primary),

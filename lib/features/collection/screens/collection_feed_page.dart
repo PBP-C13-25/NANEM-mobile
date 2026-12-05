@@ -1,6 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'dart:async';
+
+import '../../../app/app_services.dart';
 import '../../../app/routes.dart';
+import '../../../core/api/api_error.dart';
+import '../../../core/api/api_exception.dart';
+import '../../../core/auth/auth_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../models/plant_collection.dart';
@@ -16,19 +22,42 @@ class CollectionFeedPage extends StatefulWidget {
 }
 
 class _CollectionFeedPageState extends State<CollectionFeedPage> {
-  final CollectionApiService _apiService = CollectionApiService();
+  CollectionApiService get _apiService => AppServices.collection;
+
   List<PlantCollection> _collections = [];
   bool _isLoading = true;
   String? _errorMessage;
+  Timer? _syncTimer;
 
-  // TODO: Hubungkan dengan state Auth proyekmu
-  final String _token = '';
-  final int _currentUserId = 0;
+  int? get _currentUserId => AuthState.instance.user?.id;
 
   @override
   void initState() {
     super.initState();
     _loadCollections();
+    _syncTimer = Timer.periodic(
+      const Duration(seconds: 10),
+      (_) => _syncCollectionsSilently(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _syncTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Mengambil data terbaru dari PWS di background tanpa memunculkan spinner loading
+  Future<void> _syncCollectionsSilently() async {
+    if (_isLoading) return;
+    try {
+      final data = await _apiService.getCollections();
+      if (mounted) {
+        setState(() => _collections = data);
+      }
+    } catch (_) {
+      // Abaikan error sementara saat polling background
+    }
   }
 
   Future<void> _loadCollections() async {
@@ -37,41 +66,63 @@ class _CollectionFeedPageState extends State<CollectionFeedPage> {
       _errorMessage = null;
     });
     try {
-      final data = await _apiService.getCollections(token: _token);
-      if (mounted) setState(() => _collections = data);
+      final data = await _apiService.getCollections();
+      if (mounted) {
+        setState(() => _collections = data);
+      }
+    } on ApiException catch (error) {
+      if (mounted) {
+        setState(() => _errorMessage = error.message);
+        showApiError(context, error);
+      }
     } catch (e) {
-      if (mounted) setState(() => _errorMessage = e.toString());
+      if (mounted) {
+        setState(
+          () => _errorMessage = e.toString().replaceFirst('Exception: ', ''),
+        );
+      }
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
   Future<void> _handleToggleLike(PlantCollection post) async {
+    final prevLiked = post.isLiked;
+    final prevLikes = post.totalLikes;
+
+    setState(() {
+      post.isLiked = !prevLiked;
+      post.totalLikes += prevLiked ? -1 : 1;
+    });
+
     try {
-      final res = await _apiService.toggleLike(token: _token, id: post.id);
-      setState(() {
-        post.isLiked = res['is_liked'];
-        post.totalLikes = res['like_count'];
-      });
-    } catch (e) {
+      final res = await _apiService.toggleLike(post.id);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: AppColors.toastError,
-            content: Text('Gagal menyukai postingan: $e'),
-          ),
-        );
+        setState(() {
+          post.isLiked = res['is_liked'];
+          post.totalLikes = res['like_count'];
+        });
+      }
+    } on ApiException catch (error) {
+      if (mounted) {
+        setState(() {
+          post.isLiked = prevLiked;
+          post.totalLikes = prevLikes;
+        });
+        showApiError(context, error);
       }
     }
   }
 
   Future<void> _handleDelete(int postId) async {
     try {
-      await _apiService.deleteCollection(token: _token, id: postId);
-      setState(() {
-        _collections.removeWhere((item) => item.id == postId);
-      });
+      await _apiService.deleteCollection(postId);
       if (mounted) {
+        setState(() {
+          _collections.removeWhere((item) => item.id == postId);
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             backgroundColor: AppColors.toastSuccess,
@@ -79,15 +130,8 @@ class _CollectionFeedPageState extends State<CollectionFeedPage> {
           ),
         );
       }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: AppColors.toastError,
-            content: Text('Gagal menghapus: $e'),
-          ),
-        );
-      }
+    } on ApiException catch (error) {
+      if (mounted) showApiError(context, error);
     }
   }
 
@@ -100,26 +144,33 @@ class _CollectionFeedPageState extends State<CollectionFeedPage> {
           onRefresh: _loadCollections,
           child: CustomScrollView(
             slivers: [
-              // Feed Header (.feed-header)
+              // Feed Header
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Koleksi Tanaman',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                      const Expanded(
+                        child: Text(
+                          'Koleksi Tanaman',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primary,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       ElevatedButton(
                         onPressed: () async {
                           final created = await Navigator.of(context)
                               .pushNamed(Routes.collectionForm);
-                          if (created == true) _loadCollections();
+                          if (created == true) {
+                            _loadCollections();
+                          }
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
@@ -143,7 +194,7 @@ class _CollectionFeedPageState extends State<CollectionFeedPage> {
                 ),
               ),
 
-              // Search Field Pengguna (.search-field)
+              // Search Field Pengguna
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -172,11 +223,15 @@ class _CollectionFeedPageState extends State<CollectionFeedPage> {
                             size: 20,
                           ),
                           SizedBox(width: 10),
-                          Text(
-                            'Cari pengguna lain berdasarkan username...',
-                            style: TextStyle(
-                              color: AppColors.muted,
-                              fontSize: 13.5,
+                          Expanded(
+                            child: Text(
+                              'Cari pengguna lain berdasarkan username...',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 13.5,
+                              ),
                             ),
                           ),
                         ],
@@ -241,7 +296,7 @@ class _CollectionFeedPageState extends State<CollectionFeedPage> {
                           crossAxisCount: 2,
                           crossAxisSpacing: 14,
                           mainAxisSpacing: 14,
-                          mainAxisExtent: 345,
+                          mainAxisExtent: 368,
                         ),
                     delegate: SliverChildBuilderDelegate((context, index) {
                       final post = _collections[index];
@@ -250,6 +305,7 @@ class _CollectionFeedPageState extends State<CollectionFeedPage> {
                         isOwner: post.ownerId == _currentUserId,
                         onToggleLike: () => _handleToggleLike(post),
                         onDeleteConfirmed: () => _handleDelete(post.id),
+                        onEditSuccess: _loadCollections,
                       );
                     }, childCount: _collections.length),
                   ),

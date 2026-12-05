@@ -6,6 +6,7 @@ import '../features/history/service/history_service.dart';
 import '../features/history/service/mock_history_service.dart';
 import '../features/recommendation/service/mock_recommendation_service.dart';
 import '../features/recommendation/service/recommendation_service.dart';
+import '../features/collection/service/collection_api_service.dart';
 
 /// Daftar semua service aplikasi. Halaman memanggil service lewat sini:
 ///   AppServices.recommendation.generate(input)
@@ -31,4 +32,6 @@ class AppServices {
   static final HistoryService history = Config.useMock
       ? MockHistoryService()
       : HttpHistoryService(client);
+
+  static CollectionApiService collection = CollectionApiService(client);
 }

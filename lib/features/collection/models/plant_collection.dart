@@ -1,3 +1,5 @@
+import '../../../core/config.dart';
+
 class PlantCollection {
   final int id;
   final int ownerId;
@@ -24,13 +26,29 @@ class PlantCollection {
   });
 
   factory PlantCollection.fromJson(Map<String, dynamic> json) {
+    final rawPhoto = (json['photo'] ?? '').toString().trim();
+    String resolvedPhotoUrl;
+
+    if (rawPhoto.isEmpty) {
+      resolvedPhotoUrl = '';
+    } else if (rawPhoto.startsWith('http://') ||
+        rawPhoto.startsWith('https://')) {
+      resolvedPhotoUrl =
+          rawPhoto.startsWith('http://jihan-nabiilah-nanem.pws.cs.ui.ac.id')
+          ? rawPhoto.replaceFirst('http://', 'https://')
+          : rawPhoto;
+    } else {
+      resolvedPhotoUrl =
+          '${Config.baseUrl}${rawPhoto.startsWith('/') ? '' : '/'}$rawPhoto';
+    }
+
     return PlantCollection(
       id: json['id'],
       ownerId: json['owner'],
       ownerUsername: json['owner_username'] ?? 'User',
       title: json['title'] ?? '',
       description: json['description'] ?? '',
-      photoUrl: json['photo'] ?? '',
+      photoUrl: resolvedPhotoUrl,
       totalLikes: json['total_likes'] ?? 0,
       isLiked: json['is_liked'] ?? false,
       createdAt: DateTime.parse(json['created_at']),
