@@ -11,7 +11,7 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return PlaceholderPage(
       title: 'Beranda',
-      pic: 'Zhaf',
+      pic: 'Jihan',
       description:
           'sapaan, penjelasan singkat NANEM, ajakan mencari rekomendasi.',
       links: [

@@ -8,7 +8,7 @@ enum AppButtonVariant { primary, danger, dark, ghost, outline }
 
 /// Tinggi tombol. Web memakai 40px; di HP default dibuat 44 agar mudah ditekan.
 enum AppButtonSize {
-  sm(36),
+  sm(40),
   md(44),
   lg(52);
 

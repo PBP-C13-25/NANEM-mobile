@@ -52,13 +52,17 @@ class _HomeShellState extends State<HomeShell> {
 
   late int _index = widget.initialTab.index;
 
+  /// Naik setiap kali tab Rekomendasi ditinggalkan → form dibuat ulang
+  /// (kosong), sama seperti membuka halaman form lagi di web.
+  int _recommendationFormVersion = 0;
+
   /// Halaman awal tiap tab. Urutan harus sama dengan [AppTab].
-  static const List<Widget> _pages = [
-    HomePage(),
-    RecommendationFormPage(),
-    AccessGuard(access: Access.user, child: CatalogPage()),
-    AccessGuard(access: Access.user, child: CollectionFeedPage()),
-    AccessGuard(
+  List<Widget> get _pages => [
+    const HomePage(),
+    RecommendationFormPage(key: ValueKey(_recommendationFormVersion)),
+    const AccessGuard(access: Access.user, child: CatalogPage()),
+    const AccessGuard(access: Access.user, child: CollectionFeedPage()),
+    const AccessGuard(
       access: Access.user,
       guestFallback: LoginPage(),
       child: ProfilePage(),
@@ -86,7 +90,11 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   void _select(AppTab tab) {
-    if (mounted && tab.index != _index) setState(() => _index = tab.index);
+    if (!mounted || tab.index == _index) return;
+    setState(() {
+      if (_index == AppTab.recommendation.index) _recommendationFormVersion++;
+      _index = tab.index;
+    });
   }
 
   @override
