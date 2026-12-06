@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app/routes.dart';
 import 'core/theme/app_theme.dart';
@@ -18,6 +18,9 @@ class NanemApp extends StatelessWidget {
       theme: AppTheme.light,
       initialRoute: Routes.splash,
       onGenerateRoute: Routes.onGenerateRoute,
+      // Di Chrome, tombol refresh membuka ulang alamat terakhir (mis.
+      // /#/history/detail) TANPA arguments. Selalu mulai dari splash saja.
+      onGenerateInitialRoutes: Routes.onGenerateInitialRoutes,
     );
   }
 }

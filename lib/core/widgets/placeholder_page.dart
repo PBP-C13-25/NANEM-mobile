@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import 'app_button.dart';
@@ -50,14 +50,8 @@ class PlaceholderPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          AppCard(
-            title: title,
-            text: 'TODO ($pic): $description',
-          ),
-          for (final child in children) ...[
-            const SizedBox(height: 16),
-            child,
-          ],
+          AppCard(title: title, text: 'TODO ($pic): $description'),
+          for (final child in children) ...[const SizedBox(height: 16), child],
           if (links.isNotEmpty) ...[
             const SizedBox(height: 24),
             const Text(

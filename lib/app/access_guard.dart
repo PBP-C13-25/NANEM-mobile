@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/auth/auth_state.dart';
 import '../core/widgets/widgets.dart';
@@ -60,7 +60,7 @@ class _LoginRequired extends StatelessWidget {
           EmptyState(
             icon: AppIcons.lock,
             title: 'Masuk dulu, ya',
-            text: 'Halaman ini khusus pengguna yang sudah terdaftar.',
+            text: 'Halaman ini khusus pengguna yang sudah masuk.',
             actionLabel: 'Masuk',
             onAction: () => Navigator.of(context).pushNamed(Routes.login),
           ),
