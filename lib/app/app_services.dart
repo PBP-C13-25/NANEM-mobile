@@ -21,7 +21,6 @@ import '../features/collection/service/mock_collection_service.dart';
 ///
 /// Anggota lain menambahkan service modulnya di sini dengan pola yang sama,
 /// memakai [client] yang sama supaya token login ikut terkirim.
-
 class AppServices {
   AppServices._();
 

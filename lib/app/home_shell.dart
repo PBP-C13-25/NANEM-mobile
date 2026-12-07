@@ -31,6 +31,9 @@ class HomeShell extends StatefulWidget {
 
   final AppTab initialTab;
 
+  /// Naik setiap kali tab Profil dipilih/diaktifkan.
+  static final ValueNotifier<int> profileTabSelectCount = ValueNotifier<int>(0);
+
   /// Pindah tab. Kalau dipanggil dari halaman yang di-push, halaman itu
   /// ditutup dulu sampai kembali ke shell.
   static void goTo(BuildContext context, AppTab tab) {
@@ -90,7 +93,11 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   void _select(AppTab tab) {
-    if (!mounted || tab.index == _index) return;
+    if (!mounted) return;
+    if (tab == AppTab.profile) {
+      HomeShell.profileTabSelectCount.value++;
+    }
+    if (tab.index == _index) return;
     setState(() {
       if (_index == AppTab.recommendation.index) _recommendationFormVersion++;
       _index = tab.index;

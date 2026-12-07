@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_services.dart';
@@ -15,16 +18,26 @@ class EditProfilePage extends StatefulWidget {
 }
 
 class _EditProfilePageState extends State<EditProfilePage> {
+  static const int _maxBytes = 2 * 1024 * 1024;
+  static const Color _oliveGreen = Color(0xFF4F5D3A);
+  static const Color _softBorder = Color(0xFFE5E7EB);
+  static const Color _mutedText = Color(0xFF6B7280);
+  static const Color _photoBoxBg = Color(0xFFF3F4F6);
+
   final _formKey = GlobalKey<FormState>();
-  final _firstNameController = TextEditingController();
-  final _lastNameController = TextEditingController();
+  final _nameController = TextEditingController();
   final _usernameController = TextEditingController();
-  final _bioController = TextEditingController();
-  final _photoPathController = TextEditingController();
+  final ImagePicker _picker = ImagePicker();
+
+  String _existingPhotoUrl = '';
+  Uint8List? _pickedPhotoBytes;
+  String? _pickedPhotoFilename;
+  bool _clearPhoto = false;
 
   bool _loadingInitial = true;
   bool _submitting = false;
   String? _errorMessage;
+  String? _usernameErrorText;
 
   @override
   void initState() {
@@ -34,11 +47,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   @override
   void dispose() {
-    _firstNameController.dispose();
-    _lastNameController.dispose();
+    _nameController.dispose();
     _usernameController.dispose();
-    _bioController.dispose();
-    _photoPathController.dispose();
     super.dispose();
   }
 
@@ -46,14 +56,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
     try {
       final profile = await AppServices.profile.getMyProfile();
       if (!mounted) return;
-      _firstNameController.text = profile.firstName;
-      _lastNameController.text = profile.lastName;
+      _nameController.text = profile.displayName;
       _usernameController.text = profile.username;
-      _bioController.text = profile.bio;
-      _photoPathController.text = profile.avatarUrl;
+      _existingPhotoUrl = profile.photo.trim();
     } on ApiException catch (e) {
       if (!mounted) return;
-      _usernameController.text = AuthState.instance.user?.username ?? '';
+      final authUser = AuthState.instance.user;
+      _nameController.text = authUser?.displayName ?? '';
+      _usernameController.text = authUser?.username ?? '';
       setState(() => _errorMessage = e.message);
     } finally {
       if (mounted) {
@@ -62,22 +72,84 @@ class _EditProfilePageState extends State<EditProfilePage> {
     }
   }
 
+  Future<void> _refreshAuthUserSafely() async {
+    final dynamic auth = AuthState.instance;
+    try {
+      await auth.refreshUser();
+    } on NoSuchMethodError {
+      // Fallback jika branch belum memiliki method refreshUser().
+    }
+  }
+
+  Future<void> _pickPhoto() async {
+    setState(() => _errorMessage = null);
+    try {
+      final picked = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1024,
+        imageQuality: 85,
+      );
+      if (picked == null || !mounted) return;
+
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+
+      if (bytes.lengthInBytes > _maxBytes) {
+        setState(() {
+          _errorMessage = 'Ukuran foto maksimal 2 MB.';
+        });
+        return;
+      }
+
+      setState(() {
+        _pickedPhotoBytes = bytes;
+        _pickedPhotoFilename = picked.name.isNotEmpty
+            ? picked.name
+            : 'avatar.jpg';
+        _clearPhoto = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = 'Gagal memilih foto dari galeri.';
+      });
+    }
+  }
+
+  void _removePhoto() {
+    setState(() {
+      _pickedPhotoBytes = null;
+      _pickedPhotoFilename = null;
+      _existingPhotoUrl = '';
+      _clearPhoto = true;
+    });
+  }
+
   Future<void> _save() async {
+    setState(() {
+      _usernameErrorText = null;
+      _errorMessage = null;
+    });
+
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     setState(() {
       _submitting = true;
-      _errorMessage = null;
     });
+
+    final cleanName = _nameController.text.trim();
+    final cleanUsername = _usernameController.text.trim();
 
     try {
       await AppServices.profile.updateProfile(
-        firstName: _firstNameController.text,
-        lastName: _lastNameController.text,
-        username: _usernameController.text,
-        bio: _bioController.text,
-        photoPath: _photoPathController.text,
+        firstName: cleanName,
+        username: cleanUsername,
+        name: cleanName,
+        photoBytes: _pickedPhotoBytes,
+        photoFilename: _pickedPhotoFilename,
+        clearPhoto: _clearPhoto,
       );
+      await _refreshAuthUserSafely();
       if (!mounted) return;
       showToast(
         context,
@@ -87,8 +159,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
       if (!mounted) return;
-      setState(() => _errorMessage = e.message);
-      showToast(context, e.message, type: MessageType.error);
+      final fieldErr = e.fieldError('username');
+      if (fieldErr != null) {
+        setState(() => _usernameErrorText = fieldErr);
+      } else {
+        setState(() => _errorMessage = e.message);
+        showToast(context, e.message, type: MessageType.error);
+      }
     } finally {
       if (mounted) {
         setState(() => _submitting = false);
@@ -132,9 +209,148 @@ class _EditProfilePageState extends State<EditProfilePage> {
     }
   }
 
+  Widget _buildHeaderSection() {
+    return const Column(
+      children: [
+        SizedBox(height: 6),
+        Text(
+          'Edit Profil',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w700,
+            color: _oliveGreen,
+          ),
+        ),
+        SizedBox(height: 4),
+        Text(
+          'Perbarui informasi akun dan data diri kamu di sini.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13, color: _mutedText),
+        ),
+        SizedBox(height: 18),
+      ],
+    );
+  }
+
+  Widget _buildPhotoSection() {
+    final labelSource = _nameController.text.trim().isNotEmpty
+        ? _nameController.text.trim()
+        : (_usernameController.text.trim().isNotEmpty
+              ? _usernameController.text.trim()
+              : '?');
+    final initial = labelSource[0].toUpperCase();
+
+    ImageProvider? avatarImage;
+    if (_pickedPhotoBytes != null) {
+      avatarImage = MemoryImage(_pickedPhotoBytes!);
+    } else if (!_clearPhoto && _existingPhotoUrl.isNotEmpty) {
+      avatarImage = NetworkImage(_existingPhotoUrl);
+    }
+
+    final statusTitle = _pickedPhotoBytes != null
+        ? 'Foto baru dipilih'
+        : (avatarImage != null ? 'Foto profil aktif' : 'Belum ada foto');
+    final statusSubtitle = _pickedPhotoBytes != null
+        ? (_pickedPhotoFilename ?? 'Siap disimpan')
+        : (avatarImage != null
+              ? 'Tersimpan di profil'
+              : 'Belum ada file dipilih');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Foto Profil',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF111827),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: _photoBoxBg,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: _softBorder),
+          ),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 30,
+                backgroundColor: _oliveGreen,
+                foregroundColor: Colors.white,
+                backgroundImage: avatarImage,
+                onBackgroundImageError: avatarImage != null
+                    ? (_, _) {
+                        if (mounted && _pickedPhotoBytes == null) {
+                          setState(() => _existingPhotoUrl = '');
+                        }
+                      }
+                    : null,
+                child: avatarImage == null
+                    ? Text(
+                        initial,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      )
+                    : null,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      statusTitle,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF111827),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      statusSubtitle,
+                      style: const TextStyle(fontSize: 12, color: _mutedText),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        AppButton(
+                          label: 'Pilih Foto Baru',
+                          variant: AppButtonVariant.outline,
+                          onPressed: _submitting ? null : _pickPhoto,
+                        ),
+                        if (avatarImage != null)
+                          AppButton(
+                            label: 'Hapus Foto',
+                            variant: AppButtonVariant.ghost,
+                            onPressed: _submitting ? null : _removePhoto,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: const NanemAppBar(),
       body: _loadingInitial
           ? const Center(child: AppSpinner())
@@ -143,63 +359,108 @@ class _EditProfilePageState extends State<EditProfilePage> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  const DisplayTitle(
-                    title: 'Edit Profil',
-                    ghost: 'Nanem Mobile',
-                  ),
+                  _buildHeaderSection(),
                   if (_errorMessage != null) ...[
                     AppAlert(message: _errorMessage!, type: MessageType.error),
                     const SizedBox(height: 14),
                   ],
-                  AppTextField(
-                    label: 'Nama depan',
-                    controller: _firstNameController,
-                    hint: 'Masukkan nama depan',
-                  ),
-                  const SizedBox(height: 14),
-                  AppTextField(
-                    label: 'Nama belakang',
-                    controller: _lastNameController,
-                    hint: 'Masukkan nama belakang',
-                  ),
-                  const SizedBox(height: 14),
-                  AppTextField(
-                    label: 'Username',
-                    controller: _usernameController,
-                    hint: 'Masukkan username',
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Username wajib diisi.';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 14),
-                  AppTextField(
-                    label: 'Bio',
-                    controller: _bioController,
-                    hint: 'Ceritakan singkat tentang dirimu',
-                    maxLines: 3,
-                  ),
-                  const SizedBox(height: 14),
-                  AppTextField(
-                    label: 'Path / URL Foto Profil',
-                    controller: _photoPathController,
-                    hint: 'Opsional (path file lokal atau URL foto)',
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: _softBorder),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x0A000000),
+                          blurRadius: 14,
+                          offset: Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    padding: const EdgeInsets.all(18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppTextField(
+                          label: 'Nama Lengkap',
+                          controller: _nameController,
+                          hint: 'Masukkan nama lengkap',
+                          onChanged: (_) => setState(() {}),
+                        ),
+                        const SizedBox(height: 14),
+                        AppTextField(
+                          label: 'Nama Pengguna (username)',
+                          controller: _usernameController,
+                          hint: 'Masukkan username',
+                          errorText: _usernameErrorText,
+                          onChanged: (_) {
+                            if (_usernameErrorText != null) {
+                              setState(() => _usernameErrorText = null);
+                            }
+                          },
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Username wajib diisi.';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 18),
+                        _buildPhotoSection(),
+                        const SizedBox(height: 22),
+                        AppButton(
+                          label: _submitting
+                              ? 'Menyimpan...'
+                              : 'Simpan Perubahan',
+                          loading: _submitting,
+                          block: true,
+                          onPressed: _submitting ? null : _save,
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: _submitting
+                              ? null
+                              : () => Navigator.of(context).pop(false),
+                          child: const Text(
+                            'Batal',
+                            style: TextStyle(color: Color(0xFF111827)),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 20),
-                  AppButton(
-                    label: _submitting ? 'Menyimpan...' : 'Simpan Perubahan',
-                    loading: _submitting,
-                    block: true,
-                    onPressed: _submitting ? null : _save,
-                  ),
-                  const SizedBox(height: 28),
-                  AppButton(
-                    label: 'Hapus Akun',
-                    variant: AppButtonVariant.danger,
-                    block: true,
-                    onPressed: _submitting ? null : _deleteAccount,
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFEF2F2),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0xFFFECACA)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Hapus Akun',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFFB91C1C),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Tindakan ini permanen dan tidak bisa dibatalkan.',
+                          style: TextStyle(fontSize: 12, color: _mutedText),
+                        ),
+                        const SizedBox(height: 12),
+                        AppButton(
+                          label: 'Hapus Akun Permanen',
+                          variant: AppButtonVariant.danger,
+                          onPressed: _submitting ? null : _deleteAccount,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

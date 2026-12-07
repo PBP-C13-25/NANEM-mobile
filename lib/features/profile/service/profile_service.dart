@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../core/api/api_client.dart';
 import '../../../core/api/json_utils.dart';
 import '../models/profile.dart';
@@ -6,19 +8,20 @@ abstract class ProfileService {
   /// GET /api/profile/
   Future<UserProfile> getMyProfile();
 
-  /// PATCH /api/profile/ (atau multipart jika ada file foto lokal)
+  /// PATCH /api/profile/edit/
   Future<UserProfile> updateProfile({
     required String firstName,
-    required String lastName,
     required String username,
-    required String bio,
-    String? photoPath,
+    required String name,
+    Uint8List? photoBytes,
+    String? photoFilename,
+    bool clearPhoto = false,
   });
 
-  /// DELETE /api/profile/
+  /// DELETE /api/profile/delete/
   Future<void> deleteAccount();
 
-  /// GET /api/profile/`<username>`/
+  /// GET /api/users/{username}/
   Future<PublicProfileSummary> getPublicProfile(String username);
 
   /// GET /api/profile/search/?q=
@@ -33,81 +36,80 @@ class HttpProfileService implements ProfileService {
   @override
   Future<UserProfile> getMyProfile() async {
     final data = await _client.get('/api/profile/');
-    final map = asMap(data);
-    final profileMap = map['profile'] is Map ? asMap(map['profile']) : map;
-    return UserProfile.fromJson(profileMap);
+    return UserProfile.fromJson(asMap(data));
   }
 
   @override
   Future<UserProfile> updateProfile({
     required String firstName,
-    required String lastName,
     required String username,
-    required String bio,
-    String? photoPath,
+    required String name,
+    Uint8List? photoBytes,
+    String? photoFilename,
+    bool clearPhoto = false,
   }) async {
+    final cleanFirst = firstName.trim();
+    final cleanUsername = username.trim();
+    final cleanName = name.trim();
+
     dynamic data;
-    if (photoPath != null && photoPath.trim().isNotEmpty) {
-      data = await _client.multipart(
-        '/api/profile/',
+    if (photoBytes != null && photoBytes.isNotEmpty) {
+      final safeName = (photoFilename ?? '').trim().isNotEmpty
+          ? photoFilename!.trim()
+          : 'avatar.jpg';
+      data = await _client.multipartBytes(
+        '/api/profile/edit/',
         method: 'PATCH',
         fields: {
-          'first_name': firstName.trim(),
-          'last_name': lastName.trim(),
-          'username': username.trim(),
-          'bio': bio.trim(),
+          'first_name': cleanFirst,
+          'username': cleanUsername,
+          'name': cleanName,
+          if (clearPhoto) 'clear_photo': 'true',
         },
-        photoPath: photoPath.trim(),
+        photoBytes: photoBytes,
+        filename: safeName,
       );
     } else {
       data = await _client.patch(
-        '/api/profile/',
+        '/api/profile/edit/',
         body: {
-          'first_name': firstName.trim(),
-          'last_name': lastName.trim(),
-          'username': username.trim(),
-          'bio': bio.trim(),
+          'first_name': cleanFirst,
+          'username': cleanUsername,
+          'name': cleanName,
+          if (clearPhoto) 'clear_photo': true,
         },
       );
     }
 
-    final map = asMap(data);
-    final profileMap = map['profile'] is Map ? asMap(map['profile']) : map;
-    return UserProfile.fromJson(profileMap);
+    return UserProfile.fromJson(asMap(data));
   }
 
   @override
   Future<void> deleteAccount() async {
-    await _client.delete('/api/profile/');
+    await _client.delete('/api/profile/delete/');
   }
 
   @override
   Future<PublicProfileSummary> getPublicProfile(String username) async {
     final cleanUsername = username.trim();
-    final data = await _client.get('/api/profile/$cleanUsername/');
-    final map = asMap(data);
-    final profileMap = map['profile'] is Map ? asMap(map['profile']) : map;
-    return PublicProfileSummary.fromJson(profileMap);
+    final data = await _client.get('/api/users/$cleanUsername/');
+    return PublicProfileSummary.fromJson(asMap(data));
   }
 
   @override
   Future<List<PublicProfileSummary>> searchUsers(String query) async {
     final trimmed = query.trim();
-    final data = await _client.get(
-      '/api/profile/search/',
-      query: trimmed.isEmpty ? null : {'q': trimmed},
-    );
-
-    if (data is List) {
-      return data
-          .map((item) => PublicProfileSummary.fromJson(asMap(item)))
-          .toList();
+    if (trimmed.isEmpty) {
+      return const [];
     }
 
+    final data = await _client.get(
+      '/api/profile/search/',
+      query: {'q': trimmed},
+    );
     final map = asMap(data);
-    final rawList =
-        map['results'] ?? map['users'] ?? map['profiles'] ?? const [];
-    return asList(rawList)
+    final rawUsers = map['users'];
+    return asList(rawUsers)
         .map((item) => PublicProfileSummary.fromJson(asMap(item)))
         .toList();
   }

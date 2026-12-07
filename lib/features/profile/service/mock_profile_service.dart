@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import '../../../core/api/api_exception.dart';
 import '../../../core/auth/app_user.dart';
 import '../../../core/mock/mock_session.dart';
@@ -8,27 +11,50 @@ class MockProfileService implements ProfileService {
   static final Map<String, UserProfile> _profiles = {
     'jihan': const UserProfile(
       username: 'jihan',
-      firstName: 'Jihan',
-      lastName: 'Nabiilah',
+      firstName: 'Jihan Nabiilah',
       email: 'jihan@nanem.id',
-      bio: 'Pengembang fondasi & rekomendasi NANEM.',
+      name: 'Jihan Nabiilah',
       isStaff: false,
+      collections: [
+        UserProfileCollection(
+          id: 1,
+          title: 'Koleksi Tanaman Indoor',
+          createdAt: '2026-11-01',
+        ),
+      ],
     ),
     'admin': const UserProfile(
       username: 'admin',
-      firstName: 'Admin',
-      lastName: 'NANEM',
+      firstName: 'Admin NANEM',
       email: 'admin@nanem.id',
-      bio: 'Pengelola katalog tanaman dan panduan.',
+      name: 'Admin NANEM',
       isStaff: true,
+      collections: [
+        UserProfileCollection(
+          id: 2,
+          title: 'Katalog Panduan Dasar',
+          createdAt: '2026-11-02',
+        ),
+      ],
     ),
     'hafidz': const UserProfile(
       username: 'hafidz',
-      firstName: 'Hafidz',
-      lastName: 'Muazzam',
+      firstName: 'Hafidz Muazzam',
       email: 'hafidz@nanem.id',
-      bio: 'PIC modul Profil NANEM.',
+      name: 'Hafidz Muazzam',
       isStaff: false,
+      collections: [
+        UserProfileCollection(
+          id: 3,
+          title: 'Kebun Balkon',
+          createdAt: '2026-11-03',
+        ),
+        UserProfileCollection(
+          id: 4,
+          title: 'Tanaman Tahan Panas',
+          createdAt: '2026-11-04',
+        ),
+      ],
     ),
   };
 
@@ -41,10 +67,11 @@ class MockProfileService implements ProfileService {
   @override
   Future<UserProfile> updateProfile({
     required String firstName,
-    required String lastName,
     required String username,
-    required String bio,
-    String? photoPath,
+    required String name,
+    Uint8List? photoBytes,
+    String? photoFilename,
+    bool clearPhoto = false,
   }) async {
     await MockSession.delay();
     final sessionUser = _requireSessionUser();
@@ -76,22 +103,28 @@ class MockProfileService implements ProfileService {
       );
     }
 
-    final cleanFirst = firstName.trim();
-    final cleanLast = lastName.trim();
-    final cleanBio = bio.trim();
-    final cleanPhoto = (photoPath != null && photoPath.trim().isNotEmpty)
-        ? photoPath.trim()
-        : current.avatarUrl;
+    final resolvedName = name.trim().isNotEmpty
+        ? name.trim()
+        : firstName.trim();
+    final resolvedFirst = firstName.trim().isNotEmpty
+        ? firstName.trim()
+        : resolvedName;
+
+    String nextPhoto = current.photo;
+    if (clearPhoto) {
+      nextPhoto = '';
+    } else if (photoBytes != null && photoBytes.isNotEmpty) {
+      nextPhoto = 'data:image/jpeg;base64,${base64Encode(photoBytes)}';
+    }
 
     _profiles.remove(current.username);
     _profiles.remove(sessionUser.username);
 
     final updated = current.copyWith(
       username: cleanUsername,
-      firstName: cleanFirst,
-      lastName: cleanLast,
-      bio: cleanBio,
-      avatarUrl: cleanPhoto,
+      firstName: resolvedFirst,
+      name: resolvedName,
+      photo: nextPhoto,
       isStaff: sessionUser.isStaff || current.isStaff,
     );
 
@@ -99,7 +132,7 @@ class MockProfileService implements ProfileService {
     MockSession.user = AppUser(
       id: sessionUser.id,
       username: cleanUsername,
-      firstName: cleanFirst.isEmpty ? cleanUsername : cleanFirst,
+      firstName: updated.firstName.isEmpty ? cleanUsername : updated.firstName,
       isStaff: sessionUser.isStaff,
     );
 
@@ -132,9 +165,9 @@ class MockProfileService implements ProfileService {
     return PublicProfileSummary(
       username: match.username,
       firstName: match.firstName,
-      lastName: match.lastName,
-      bio: match.bio,
-      avatarUrl: match.avatarUrl,
+      name: match.name,
+      photo: match.photo,
+      collections: match.collections,
     );
   }
 
@@ -143,20 +176,23 @@ class MockProfileService implements ProfileService {
     await MockSession.delay();
     _requireSessionUser();
     final keyword = query.trim().toLowerCase();
+    if (keyword.isEmpty) {
+      return const [];
+    }
     return _profiles.values
         .where(
           (p) =>
-              keyword.isEmpty ||
               p.username.toLowerCase().contains(keyword) ||
-              p.fullName.toLowerCase().contains(keyword),
+              p.displayName.toLowerCase().contains(keyword) ||
+              p.firstName.toLowerCase().contains(keyword),
         )
         .map(
           (p) => PublicProfileSummary(
             username: p.username,
             firstName: p.firstName,
-            lastName: p.lastName,
-            bio: p.bio,
-            avatarUrl: p.avatarUrl,
+            name: p.name,
+            photo: p.photo,
+            collections: p.collections,
           ),
         )
         .toList();
@@ -180,6 +216,7 @@ class MockProfileService implements ProfileService {
       () => UserProfile(
         username: sessionUser.username,
         firstName: sessionUser.firstName,
+        name: sessionUser.firstName,
         isStaff: sessionUser.isStaff,
       ),
     );
