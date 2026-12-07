@@ -36,44 +36,50 @@ Rainfall adalah ekuivalen harian dari curah hujan optimal tahunan, bukan
 kebutuhan penyiraman. Panduan budidaya tidak disalin ke modul katalog.
 DELETE mengikuti cascade backend, termasuk menghapus panduan terkait.
 
-## Sambungan autentikasi bersama (perlu integrasi Jihan)
+## Autentikasi dan koneksi
 
-`CatalogService` menggunakan `Config.baseUrl` dan HTTP native Android/iOS.
-Tidak ada package/dependency baru atau data tanaman statis dalam aplikasi.
+`CatalogService` memakai `AppServices.client` untuk mengirim token dari login
+bersama. User yang sudah login dapat membuka daftar dan detail tanaman. Admin
+(`is_staff`) dapat menambah, mengedit, dan menghapus melalui Kelola Tanaman.
+Penanganan HTTP 401 dan error validasi mengikuti `ApiClient` dan `ApiException`
+yang dipakai modul lain.
 
-Login bersama dan `core/api/api_client.dart` masih placeholder pada basis
-branch ini. Service menyediakan `CatalogService.cookieProvider`, dengan pola
-yang sama seperti `GuideService.cookieProvider`. PIC autentikasi perlu
-menghubungkan callback tersebut ke header cookie dari session login bersama.
-Nilainya berupa string header cookie (`sessionid=...`), atau null saat logout.
-Jangan menaruh credential/cookie asli di kode, Git, atau UI.
+Katalog membaca data dari API Django. Jalankan dengan `USE_MOCK=false` dan
+masuk dengan akun dari server yang dipakai. Untuk Django lokal, tambahkan
+`--dart-define=API_BASE_URL=http://localhost:8000` di Chrome atau
+`http://10.0.2.2:8000` di emulator Android. Tulis base URL tanpa `/api`
+dan tanpa garis miring di akhir.
 
-Service tidak membuat session, tidak menyimpulkan admin dari username, dan
-tidak mengubah logika login. Tanpa cookie yang valid, backend tetap menolak
-akses. Respons 401 memanggil `AuthState.instance.handleUnauthorized()`.
-Jika API client bersama sudah tersedia, transport service ini dapat dialihkan
-ke client tersebut tanpa mengubah model atau halaman katalog.
+## Cara tes dengan PWS
 
-Untuk backend lokal Android Emulator, pengaturan bersama `Config.baseUrl`
-menggunakan `http://10.0.2.2:<port>`. Pastikan backend yang dipakai sudah memuat
-API plants. Jangan mengganti ke endpoint web HTML atau membuat data cadangan
-statis ketika API belum tersedia.
-
-Koneksi mobile ke PWS belum dapat diklaim selesai sebelum API dideploy dan
-session bersama disambungkan. `GuideSection` mengikuti implementasi/PR Nicholas;
-file panduan tidak diubah dalam pekerjaan katalog.
-
-## Verifikasi
+Gunakan Flutter 3.50.1, sesuai CI repo mobile. Dari folder repo:
 
 ```sh
-flutter analyze --no-pub
-flutter test --no-pub test/features/catalog
+flutter pub get
+dart run build_runner build
+flutter run -d chrome --web-port 5000 --dart-define=USE_MOCK=false
 ```
 
-Tes memakai fixture khusus test dan server HTTP loopback, tanpa akses ke PWS.
-Widget menerima service opsional untuk testing; aplikasi normal menggunakan
-`CatalogService.instance`.
+PWS mengizinkan origin `http://localhost:5000` untuk pengujian Chrome. Pastikan
+port 5000 kosong. Untuk HP atau emulator Android, pilih perangkat dari
+`flutter devices` dan jalankan `flutter run -d <device-id> --dart-define=USE_MOCK=false`.
 
-Setelah integrasi session/PWS siap, uji dengan akun user dan staff asli:
-search/filter/pagination, tambah/edit/hapus dari mobile, lalu muat ulang web
-untuk memastikan kedua platform membaca database yang sama.
+1. Login dengan akun user PWS, lalu buka **Katalog**. Cari nama tanaman,
+   terapkan filter, dan pindah halaman. Buka detail lalu kembali. Kata kunci,
+   filter, halaman, dan posisi scroll seharusnya tetap sama.
+2. Di detail, cek bagian panduan jika PR Panduan Budidaya sudah ikut digabung.
+3. Login dengan akun admin PWS dan buka **Profil → Kelola Tanaman**.
+   Gunakan satu tanaman uji untuk tambah, edit, dan hapus. Muat ulang katalog
+   web setelah tiap perubahan untuk memastikan kedua aplikasi memakai data yang sama.
+4. Login ulang dengan akun user biasa dan pastikan menu Kelola Tanaman
+   tidak tersedia.
+
+## Tes otomatis
+
+```sh
+flutter analyze --no-fatal-infos
+flutter test test/features/catalog
+```
+
+Tes katalog memakai fixture dan `MockClient` untuk memeriksa request, token,
+validasi, navigasi, serta alur kelola tanpa mengakses PWS.
