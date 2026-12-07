@@ -36,7 +36,7 @@ class AppServices {
       ? MockHistoryService()
       : HttpHistoryService(client);
 
-  static final GuideService guide = Config.useMock
+  static GuideService guide = Config.useMock
       ? MockGuideService()
       : HttpGuideService(client);
 

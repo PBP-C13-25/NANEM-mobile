@@ -13,9 +13,41 @@ import 'package:nanem_mobile/features/guide/widgets/guide_section.dart';
 
 import 'catalog_test_support.dart';
 
+import 'package:nanem_mobile/app/app_services.dart';
+import 'package:nanem_mobile/features/guide/models/guide.dart';
+import 'package:nanem_mobile/features/guide/service/guide_service.dart';
+
+/// Panduan palsu yang langsung menjawab "belum ada panduan", supaya test
+/// katalog tidak bergantung pada jeda & sesi login MockGuideService.
+class _NoGuideService implements GuideService {
+  @override
+  Future<GuideResult> fetch(int plantId) async =>
+      GuideResult(plantId: plantId, plantName: 'Kangkung');
+
+  @override
+  Future<GuideListResult> list({
+    String query = '',
+    GuideFilter filter = GuideFilter.all,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<CultivationGuide> create(int plantId, GuideDraft draft) =>
+      throw UnimplementedError();
+
+  @override
+  Future<CultivationGuide> update(int plantId, GuideDraft draft) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> delete(int plantId) => throw UnimplementedError();
+}
+
 void main() {
   late FakeCatalogService service;
-  setUp(() => service = FakeCatalogService());
+  setUp(() {
+    service = FakeCatalogService();
+    AppServices.guide = _NoGuideService();
+  });
 
   Future<void> open(
     WidgetTester tester,
