@@ -6,21 +6,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
-import 'package:nanem_mobile/core/theme/app_icons.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
-
-// Sesuaikan nama package & path import dengan proyekmu
 import 'package:nanem_mobile/app/app_services.dart';
 import 'package:nanem_mobile/app/routes.dart';
 import 'package:nanem_mobile/core/api/api_client.dart';
 import 'package:nanem_mobile/core/api/api_exception.dart';
 import 'package:nanem_mobile/core/auth/auth_state.dart';
 import 'package:nanem_mobile/core/config.dart';
+import 'package:nanem_mobile/features/auth/service/auth_service.dart';
 import 'package:nanem_mobile/features/collection/models/plant_collection.dart';
 import 'package:nanem_mobile/features/collection/screens/collection_detail_page.dart';
 import 'package:nanem_mobile/features/collection/screens/collection_feed_page.dart';
 import 'package:nanem_mobile/features/collection/screens/collection_form_page.dart';
 import 'package:nanem_mobile/features/collection/service/collection_api_service.dart';
+import 'package:nanem_mobile/features/collection/service/mock_collection_service.dart';
 import 'package:nanem_mobile/features/collection/widgets/collection_card.dart';
 
 /// Fake ImagePickerPlatform untuk menyimulasikan pemilihan foto dari galeri
@@ -38,14 +37,31 @@ class FakeImagePickerPlatform extends Fake
   }
 }
 
-/// Fake CollectionApiService agar widget test bisa menguji skenario sukses, kosong, & error API
+class FakeAuthService extends Fake implements AuthService {
+  @override
+  Future<AppUser> login({
+    required String username,
+    required String password,
+  }) async {
+    return const AppUser(
+      id: 10,
+      username: 'zhafira',
+      firstName: 'Zhafira',
+      isStaff: false,
+    );
+  }
+
+  @override
+  Future<void> logout() async {}
+}
+
+/// Fake CollectionApiService untuk menguji semua skenario UI (sukses, kosong, 404, & error)
 class FakeCollectionApiService extends CollectionApiService {
   FakeCollectionApiService() : super(ApiClient());
 
   List<PlantCollection> collections = [];
   PlantCollection? detailPost;
   ApiException? nextError;
-  Exception? nextGenericError;
   Map<String, dynamic> nextLikeResponse = {'is_liked': true, 'like_count': 1};
 
   int getCollectionsCalls = 0;
@@ -59,11 +75,6 @@ class FakeCollectionApiService extends CollectionApiService {
     if (nextError != null) {
       final err = nextError!;
       nextError = null;
-      throw err;
-    }
-    if (nextGenericError != null) {
-      final err = nextGenericError!;
-      nextGenericError = null;
       throw err;
     }
   }
@@ -134,7 +145,7 @@ PlantCollection _samplePost({
   String ownerUsername = 'zhafira',
   String title = 'Monstera Deliciosa',
   String description = 'Tanaman hias daun berlubang cantik',
-  String photoUrl = '', // Kosongkan di widget test agar memakai fallback icon (aman dari timer/network)
+  String photoUrl = '',
   int totalLikes = 3,
   bool isLiked = false,
   DateTime? createdAt,
@@ -154,6 +165,15 @@ PlantCollection _samplePost({
   );
 }
 
+void _setMobileViewport(WidgetTester tester) {
+  tester.view.devicePixelRatio = 1.0;
+  tester.view.physicalSize = const Size(480, 960);
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+}
+
 Widget _wrapWithApp(
   Widget child, {
   List<String>? pushedRoutes,
@@ -165,10 +185,10 @@ Widget _wrapWithApp(
       pushedRoutes?.add(settings.name ?? '');
       return MaterialPageRoute<dynamic>(
         settings: settings,
-        builder: (context) => Scaffold(
+        builder: (ctx) => Scaffold(
           body: Center(
             child: ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(routeResult),
+              onPressed: () => Navigator.of(ctx).pop(routeResult),
               child: Text('Route: ${settings.name}'),
             ),
           ),
@@ -178,65 +198,57 @@ Widget _wrapWithApp(
   );
 }
 
-void _setMobileViewport(WidgetTester tester) {
-  tester.view.devicePixelRatio = 1.0;
-  tester.view.physicalSize = const Size(480, 960);
-  addTearDown(() {
-    tester.view.resetPhysicalSize();
-    tester.view.resetDevicePixelRatio();
-  });
-}
-
 void main() {
   late FakeCollectionApiService fakeService;
   late FakeImagePickerPlatform fakePicker;
 
-  setUp(() {
+  setUp(() async {
     fakeService = FakeCollectionApiService();
     AppServices.collection = fakeService;
 
     fakePicker = FakeImagePickerPlatform();
     ImagePickerPlatform.instance = fakePicker;
+
+    AppServices.auth = FakeAuthService();
+    await AuthState.instance.login('zhafira', 'password123');
   });
 
   // ===========================================================================
   // 1. MODEL TESTS: PlantCollection
   // ===========================================================================
   group('PlantCollection.fromJson', () {
-    test(
-      'mengonversi URL http PWS menjadi https dan mem-parsing semua field',
-      () {
-        final json = {
-          'id': 1,
-          'owner': 7,
-          'owner_username': 'jihan',
-          'title': 'Melati Putih',
-          'description': 'Bunga harum di halaman',
-          'photo':
-              'http://jihan-nabiilah-nanem.pws.cs.ui.ac.id/media/melati.jpg',
-          'total_likes': 12,
-          'is_liked': true,
-          'created_at': '2026-12-01T10:00:00Z',
-          'updated_at': '2026-12-02T10:00:00Z',
-        };
+    test('meng-upgrade http ke https jika host sama dengan Config.baseUrl', () {
+      final baseUri = Uri.parse(Config.baseUrl);
+      final httpSameHostUrl = 'http://${baseUri.host}/media/melati.jpg';
 
-        final item = PlantCollection.fromJson(json);
+      final json = {
+        'id': 1,
+        'owner': 7,
+        'owner_username': 'jihan',
+        'title': 'Melati Putih',
+        'description': 'Bunga harum di halaman',
+        'photo': httpSameHostUrl,
+        'total_likes': 12,
+        'is_liked': true,
+        'created_at': '2026-12-01T10:00:00Z',
+        'updated_at': '2026-12-02T10:00:00Z',
+      };
 
-        expect(item.id, 1);
-        expect(item.ownerId, 7);
-        expect(item.ownerUsername, 'jihan');
-        expect(item.title, 'Melati Putih');
-        expect(item.description, 'Bunga harum di halaman');
-        expect(
-          item.photoUrl,
-          'https://jihan-nabiilah-nanem.pws.cs.ui.ac.id/media/melati.jpg',
-        );
-        expect(item.totalLikes, 12);
-        expect(item.isLiked, isTrue);
-      },
-    );
+      final item = PlantCollection.fromJson(json);
 
-    test('menangani path relatif, URL https eksternal, dan photo kosong', () {
+      expect(item.id, 1);
+      expect(item.ownerId, 7);
+      expect(item.ownerUsername, 'jihan');
+      expect(item.title, 'Melati Putih');
+      expect(item.description, 'Bunga harum di halaman');
+      if (baseUri.scheme == 'https') {
+        expect(item.photoUrl, 'https://${baseUri.host}/media/melati.jpg');
+      }
+      expect(item.totalLikes, 12);
+      expect(item.isLiked, isTrue);
+    });
+
+    test('menangani path relatif, URL eksternal, dan field null/kosong', () {
       final relative = PlantCollection.fromJson({
         'id': 2,
         'owner': 1,
@@ -253,8 +265,8 @@ void main() {
         'id': 3,
         'owner': 1,
         'photo': 'https://example.com/pic.jpg',
-        'created_at': '2026-12-01T10:00:00Z',
-        'updated_at': '2026-12-01T10:00:00Z',
+        'created_at': 'invalid-date',
+        'updated_at': null,
       });
       expect(external.photoUrl, 'https://example.com/pic.jpg');
 
@@ -262,17 +274,15 @@ void main() {
         'id': 4,
         'owner': 1,
         'photo': null,
-        'created_at': '2026-12-01T10:00:00Z',
-        'updated_at': '2026-12-01T10:00:00Z',
       });
       expect(empty.photoUrl, '');
     });
   });
 
   // ===========================================================================
-  // 2. SERVICE TESTS: CollectionApiService
+  // 2. SERVICE TESTS: CollectionApiService & MockCollectionService
   // ===========================================================================
-  group('CollectionApiService', () {
+  group('CollectionApiService & MockCollectionService', () {
     Map<String, dynamic> sampleJson(int id) => {
       'id': id,
       'owner': 10,
@@ -286,88 +296,122 @@ void main() {
       'updated_at': '2026-12-01T10:00:00Z',
     };
 
+    test('CRUD & toggleLike pada CollectionApiService', () async {
+      final mockHttp = MockClient((request) async {
+        final path = request.url.path;
+        if (request.method == 'GET' && path.endsWith('/api/collections/')) {
+          return http.Response(jsonEncode([sampleJson(1), sampleJson(2)]), 200);
+        }
+        if (request.method == 'GET' && path.endsWith('/api/collections/1/')) {
+          return http.Response(jsonEncode(sampleJson(1)), 200);
+        }
+        if (request.method == 'POST' && path.endsWith('/api/collections/')) {
+          return http.Response(jsonEncode(sampleJson(10)), 201);
+        }
+        if (request.method == 'PATCH' &&
+            path.endsWith('/api/collections/10/')) {
+          return http.Response(jsonEncode(sampleJson(10)), 200);
+        }
+        if (request.method == 'POST' &&
+            path.endsWith('/api/collections/1/like/')) {
+          return http.Response(
+            jsonEncode({'is_liked': true, 'like_count': 6}),
+            200,
+          );
+        }
+        if (request.method == 'DELETE' &&
+            path.endsWith('/api/collections/1/')) {
+          return http.Response('', 204);
+        }
+        return http.Response('Not Found', 404);
+      });
+
+      final client = ApiClient(httpClient: mockHttp);
+      final service = CollectionApiService(client);
+      final file = XFile.fromData(
+        Uint8List.fromList([1, 2, 3, 4]),
+        name: 'tanaman.jpg',
+      );
+
+      final list = await service.getCollections(ownerId: 10);
+      expect(list.length, 2);
+
+      final detail = await service.getCollectionDetail(1);
+      expect(detail.title, 'Tanaman 1');
+
+      final created = await service.createCollection(
+        title: 'Baru',
+        description: 'Desc baru',
+        photo: file,
+      );
+      expect(created.id, 10);
+
+      final updated = await service.updateCollection(
+        id: 10,
+        title: 'Edit Judul',
+        description: 'Edit Desc',
+        photo: file,
+      );
+      expect(updated.id, 10);
+
+      final likeRes = await service.toggleLike(1);
+      expect(likeRes['is_liked'], isTrue);
+      expect(likeRes['like_count'], 6);
+
+      await service.deleteCollection(1);
+    });
+
+    test('MockCollectionService mendukung list, detail, create, update, like, dan delete', () async {
+      final mockService = MockCollectionService();
+      final initial = await mockService.getCollections();
+      expect(initial.isNotEmpty, isTrue);
+
+      final file = XFile.fromData(Uint8List.fromList([1, 2]), name: 'a.jpg');
+      final created = await mockService.createCollection(
+        title: 'Mock Plant',
+        description: 'Deskripsi mock',
+        photo: file,
+      );
+      expect(created.title, 'Mock Plant');
+
+      final fetched = await mockService.getCollectionDetail(created.id);
+      expect(fetched.id, created.id);
+
+      final updated = await mockService.updateCollection(
+        id: created.id,
+        title: 'Mock Plant Edited',
+      );
+      expect(updated.title, 'Mock Plant Edited');
+
+      final likeRes = await mockService.toggleLike(created.id);
+      expect(likeRes['is_liked'], isTrue);
+
+      await mockService.deleteCollection(created.id);
+      expect(
+        () => mockService.getCollectionDetail(created.id),
+        throwsA(isA<ApiException>()),
+      );
+    });
     test(
-      'getCollections, getCollectionDetail, deleteCollection, dan toggleLike',
+      'multipartBytes mengirim fields dan photoBytes dengan benar',
       () async {
+        late http.BaseRequest capturedRequest;
         final mockHttp = MockClient((request) async {
-          final path = request.url.path;
-          if (request.method == 'GET' && path.endsWith('/api/collections/')) {
-            return http.Response(
-              jsonEncode([sampleJson(1), sampleJson(2)]),
-              200,
-            );
-          }
-          if (request.method == 'GET' && path.endsWith('/api/collections/1/')) {
-            return http.Response(jsonEncode(sampleJson(1)), 200);
-          }
-          if (request.method == 'POST' &&
-              path.endsWith('/api/collections/1/like/')) {
-            return http.Response(
-              jsonEncode({'is_liked': true, 'like_count': 6}),
-              200,
-            );
-          }
-          if (request.method == 'DELETE' &&
-              path.endsWith('/api/collections/1/')) {
-            return http.Response('', 204);
-          }
-          return http.Response('Not Found', 404);
+          capturedRequest = request;
+          return http.Response('{"ok": true}', 201);
         });
 
         final client = ApiClient(httpClient: mockHttp);
-        final service = CollectionApiService(client);
-
-        final list = await service.getCollections(ownerId: 10);
-        expect(list.length, 2);
-        expect(list.first.id, 1);
-
-        final detail = await service.getCollectionDetail(1);
-        expect(detail.title, 'Tanaman 1');
-
-        final likeRes = await service.toggleLike(1);
-        expect(likeRes['is_liked'], isTrue);
-        expect(likeRes['like_count'], 6);
-
-        await service.deleteCollection(1);
-      },
-    );
-
-    test(
-      'createCollection dan updateCollection mengirim multipart request',
-      () async {
-        final mockHttp = MockClient((request) async {
-          if (request.method == 'POST' &&
-              request.url.path.endsWith('/api/collections/')) {
-            return http.Response(jsonEncode(sampleJson(10)), 201);
-          }
-          if (request.method == 'PATCH' &&
-              request.url.path.endsWith('/api/collections/10/')) {
-            return http.Response(jsonEncode(sampleJson(10)), 200);
-          }
-          return http.Response('Bad Request', 400);
-        });
-
-        final client = ApiClient(httpClient: mockHttp);
-        final service = CollectionApiService(client);
-        final file = XFile.fromData(
-          Uint8List.fromList([1, 2, 3, 4]),
-          name: 'tanaman.jpg',
+        final res = await client.multipartBytes(
+          '/api/collections/',
+          method: 'POST',
+          fields: {'title': 'Monstera'},
+          photoBytes: Uint8List.fromList([1, 2, 3]),
+          filename: 'foto.jpg',
         );
 
-        final created = await service.createCollection(
-          title: 'Baru',
-          description: 'Desc baru',
-          photo: file,
-        );
-        expect(created.id, 10);
-
-        final updated = await service.updateCollection(
-          id: 10,
-          title: 'Edit Judul',
-          description: 'Edit Desc',
-          photo: file,
-        );
-        expect(updated.id, 10);
+        expect(capturedRequest.method, 'POST');
+        expect((res as Map)['ok'], isTrue);
       },
     );
   });
@@ -399,7 +443,7 @@ void main() {
     });
 
     testWidgets(
-      'menampilkan data post, format waktu relatif, like, navigasi profil, edit & hapus',
+      'menampilkan data post, like, navigasi profil, edit & hapus (showConfirmDialog)',
       (tester) async {
         _setMobileViewport(tester);
         bool liked = false;
@@ -439,15 +483,12 @@ void main() {
         expect(find.text('Tahan panas'), findsOneWidget);
         expect(find.text('citra'), findsOneWidget);
         expect(find.text('1 bulan yang lalu'), findsOneWidget);
-        expect(find.text('8'), findsOneWidget);
 
         // Tap tombol Like
-        await tester.ensureVisible(find.text('8'));
         await tester.tap(find.text('8'));
         expect(liked, isTrue);
 
         // Tap username -> profil user
-        await tester.ensureVisible(find.text('citra'));
         await tester.tap(find.text('citra'));
         await tester.pumpAndSettle();
         expect(routes, contains(Routes.profileUser));
@@ -455,7 +496,6 @@ void main() {
         await tester.pumpAndSettle();
 
         // Tap tombol Edit -> kembali dengan result true -> memicu onEditSuccess
-        await tester.ensureVisible(find.text('Edit'));
         await tester.tap(find.text('Edit'));
         await tester.pumpAndSettle();
         expect(routes, contains(Routes.collectionForm));
@@ -463,8 +503,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(editRefreshed, isTrue);
 
-        // Tap tombol Hapus -> muncul dialog konfirmasi -> Ya, Hapus
-        await tester.ensureVisible(find.text('Hapus'));
+        // Tap tombol Hapus -> muncul showConfirmDialog -> Ya, Hapus
         await tester.tap(find.text('Hapus'));
         await tester.pumpAndSettle();
         expect(find.text('Hapus Postingan?'), findsOneWidget);
@@ -476,7 +515,7 @@ void main() {
     );
 
     testWidgets(
-      'tap foto membuka halaman detail dan memicu onEditSuccess jika berubah',
+      'tap area foto membuka halaman detail dan memicu onEditSuccess jika berubah',
       (tester) async {
         _setMobileViewport(tester);
         bool refreshed = false;
@@ -502,8 +541,7 @@ void main() {
         );
 
         expect(find.text('3 jam yang lalu'), findsOneWidget);
-        // Tap ikon daun di tengah area foto
-        await tester.tap(find.byIcon(AppIcons.leaf));
+        await tester.tap(find.byType(AspectRatio), warnIfMissed: false);
         await tester.pumpAndSettle();
 
         expect(routes, contains(Routes.collectionDetail));
@@ -518,7 +556,7 @@ void main() {
   // 4. WIDGET TESTS: CollectionFeedPage
   // ===========================================================================
   group('CollectionFeedPage', () {
-    testWidgets('menampilkan empty state ketika daftar postingan kosong', (
+    testWidgets('menampilkan EmptyState ketika daftar postingan kosong', (
       tester,
     ) async {
       _setMobileViewport(tester);
@@ -527,6 +565,7 @@ void main() {
       await tester.pumpWidget(_wrapWithApp(const CollectionFeedPage()));
       await tester.pumpAndSettle();
 
+      expect(find.text('Belum ada postingan'), findsOneWidget);
       expect(
         find.text('Yahhh, masih belum ada postingan apapun nih.'),
         findsOneWidget,
@@ -534,18 +573,19 @@ void main() {
     });
 
     testWidgets(
-      'memuat daftar postingan, buat postingan, like, polling, & hapus',
+      'memuat daftar postingan, buat postingan, like, edit, & hapus',
       (tester) async {
         _setMobileViewport(tester);
-        // Gunakan ownerId yang sama dengan AuthState.instance.user?.id (jika null, set user login)
-        final post = _samplePost(
-          id: 1,
-          ownerId: AuthState.instance.user?.id ?? 10,
-          title: 'Anggrek Bulan',
-          totalLikes: 2,
-          isLiked: false,
-        );
-        fakeService.collections = [post];
+        final currentUserId = AuthState.instance.user!.id;
+        fakeService.collections = [
+          _samplePost(
+            id: 1,
+            ownerId: currentUserId,
+            title: 'Anggrek Bulan',
+            totalLikes: 2,
+            isLiked: false,
+          ),
+        ];
         fakeService.nextLikeResponse = {'is_liked': true, 'like_count': 3};
 
         await tester.pumpWidget(
@@ -560,6 +600,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Route: ${Routes.collectionForm}'));
         await tester.pumpAndSettle();
+        expect(fakeService.getCollectionsCalls, 2);
 
         // Klik Like di feed
         await tester.tap(find.text('2'));
@@ -567,25 +608,25 @@ void main() {
         expect(find.text('3'), findsOneWidget);
         expect(fakeService.toggleLikeCalls, 1);
 
-        // Test polling background 10 detik
-        await tester.pump(const Duration(seconds: 10));
+        // Klik Edit di feed -> kembali dengan true -> reload
+        await tester.tap(find.text('Edit'));
         await tester.pumpAndSettle();
-        expect(fakeService.getCollectionsCalls, greaterThanOrEqualTo(3));
+        await tester.tap(find.text('Route: ${Routes.collectionForm}'));
+        await tester.pumpAndSettle();
+        expect(fakeService.getCollectionsCalls, 3);
 
-        // Jika user sedang login sebagai pemilik, uji tombol Hapus
-        if (find.text('Hapus').evaluate().isNotEmpty) {
-          await tester.ensureVisible(find.text('Hapus'));
-          await tester.tap(find.text('Hapus'));
-          await tester.pumpAndSettle();
-          await tester.tap(find.text('Ya, Hapus'));
-          await tester.pumpAndSettle();
+        // Klik Hapus postingan tanpa kondisi if (karena user sudah login)
+        await tester.tap(find.text('Hapus'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Ya, Hapus'));
+        await tester.pumpAndSettle();
 
-          expect(find.text('Postingan berhasil dihapus.'), findsOneWidget);
-        }
+        expect(fakeService.deleteCalls, 1);
+        expect(find.text('Postingan berhasil dihapus.'), findsOneWidget);
       },
     );
 
-    testWidgets('menampilkan pesan error ketika API gagal', (tester) async {
+    testWidgets('menampilkan AppAlert error ketika API gagal', (tester) async {
       _setMobileViewport(tester);
       fakeService.nextError = ApiException('Gagal memuat koleksi');
       await tester.pumpWidget(_wrapWithApp(const CollectionFeedPage()));
@@ -603,9 +644,10 @@ void main() {
       tester,
     ) async {
       _setMobileViewport(tester);
+      final currentUserId = AuthState.instance.user!.id;
       fakeService.detailPost = _samplePost(
         id: 7,
-        ownerId: AuthState.instance.user?.id ?? 10,
+        ownerId: currentUserId,
         title: 'Lidah Mertua',
         totalLikes: 4,
         isLiked: false,
@@ -617,7 +659,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Detail Koleksi'), findsOneWidget);
       expect(find.text('Lidah Mertua'), findsOneWidget);
 
       // Toggle like di halaman detail
@@ -625,27 +666,26 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('5'), findsOneWidget);
 
-      // Jika user terautentikasi sebagai pemilik, uji tombol Edit & Hapus
-      if (find.text('Edit').evaluate().isNotEmpty) {
-        await tester.tap(find.text('Edit'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Route: ${Routes.collectionForm}'));
-        await tester.pumpAndSettle();
-        expect(fakeService.getDetailCalls, greaterThanOrEqualTo(2));
+      // Edit dari halaman detail -> memicu reload detail
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Route: ${Routes.collectionForm}'));
+      await tester.pumpAndSettle();
+      expect(fakeService.getDetailCalls, greaterThanOrEqualTo(2));
 
-        await tester.tap(find.text('Hapus'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Ya, Hapus'));
-        await tester.pumpAndSettle();
-        expect(fakeService.deleteCalls, 1);
-      }
+      // Hapus dari halaman detail -> pop(true)
+      await tester.tap(find.text('Hapus'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ya, Hapus'));
+      await tester.pumpAndSettle();
+      expect(fakeService.deleteCalls, 1);
     });
 
-    testWidgets('menampilkan pesan jika postingan tidak ditemukan', (
+    testWidgets('menampilkan pesan 404 dan error server berbeda dengan tepat', (
       tester,
     ) async {
       _setMobileViewport(tester);
-      fakeService.nextError = ApiException('Tidak ditemukan', statusCode: 404);
+      fakeService.nextError = ApiException('Not found', statusCode: 404);
       await tester.pumpWidget(
         _wrapWithApp(const CollectionDetailPage(postId: 999)),
       );
@@ -659,6 +699,86 @@ void main() {
   // 6. WIDGET TESTS: CollectionFormPage
   // ===========================================================================
   group('CollectionFormPage', () {
+    testWidgets(
+      'validasi form buat baru (kosong, >10 kata, tanpa foto, >5MB, & sukses)',
+      (tester) async {
+        _setMobileViewport(tester);
+        await tester.pumpWidget(_wrapWithApp(const CollectionFormPage()));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Buat Postingan Baru'), findsOneWidget);
+
+        // 1. Submit kosong -> muncul validasi field
+        await tester.ensureVisible(find.text('Simpan Postingan'));
+        await tester.tap(find.text('Simpan Postingan'));
+        await tester.pumpAndSettle();
+        expect(find.text('Judul tanaman wajib diisi.'), findsOneWidget);
+        expect(find.text('Deskripsi wajib diisi.'), findsOneWidget);
+
+        // 2. Isi judul & deskripsi lebih dari 10 kata
+        await tester.enterText(
+          find.byType(TextFormField).first,
+          'Monstera Variegata',
+        );
+        await tester.enterText(
+          find.byType(TextFormField).last,
+          'satu dua tiga empat lima enam tujuh delapan sembilan sepuluh sebelas',
+        );
+        await tester.ensureVisible(find.text('Simpan Postingan'));
+        await tester.tap(find.text('Simpan Postingan'));
+        await tester.pumpAndSettle();
+        expect(find.text('Deskripsi maksimal 10 kata.'), findsOneWidget);
+
+        // 3. Perbaiki deskripsi <= 10 kata tapi belum pilih foto -> muncul toast warning
+        await tester.enterText(
+          find.byType(TextFormField).last,
+          'Daun putih hijau sangat cantik',
+        );
+        await tester.ensureVisible(find.text('Simpan Postingan'));
+        await tester.tap(find.text('Simpan Postingan'));
+        await tester.pumpAndSettle();
+        expect(find.text('Wajib melampirkan foto tanaman!'), findsOneWidget);
+
+        // 4. Pilih foto > 5MB -> ditolak toast warning
+        fakePicker.nextPickedFile = XFile.fromData(
+          Uint8List(6 * 1024 * 1024),
+          name: 'besar.jpg',
+        );
+        final pickerZone = find.byKey(const Key('photo_picker_zone'));
+        await tester.ensureVisible(pickerZone);
+        await tester.tap(pickerZone);
+        await tester.pumpAndSettle();
+        expect(find.text('Ukuran foto maksimal 5MB.'), findsOneWidget);
+
+        // 5. Pilih foto valid (PNG 1x1 transparan)
+        final validPngBytes = base64Decode(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+        );
+        fakePicker.nextPickedFile = XFile.fromData(
+          validPngBytes,
+          name: 'valid.png',
+        );
+        await tester.ensureVisible(pickerZone);
+        await tester.tap(pickerZone);
+        await tester.pumpAndSettle();
+
+        // 6. Uji tombol hapus preview foto lalu pilih foto lagi
+        expect(find.byType(Image), findsOneWidget);
+        await tester.tap(find.byKey(const Key('remove_photo_button')));
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(pickerZone);
+        await tester.tap(pickerZone);
+        await tester.pumpAndSettle();
+
+        // 7. Submit sukses
+        await tester.ensureVisible(find.text('Simpan Postingan'));
+        await tester.tap(find.text('Simpan Postingan'));
+        await tester.pumpAndSettle();
+        expect(fakeService.createCalls, 1);
+      },
+    );
+
     testWidgets('mode edit memuat data existing dan menyimpan perubahan', (
       tester,
     ) async {

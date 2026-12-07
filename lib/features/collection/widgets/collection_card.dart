@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_dialogs.dart';
 import '../models/plant_collection.dart';
 import 'platform_network_image.dart';
 
@@ -14,7 +16,6 @@ class CollectionCard extends StatelessWidget {
   final VoidCallback? onEditSuccess;
   final bool isDetailView;
 
-  // Parameter kompatibilitas placeholder modul Profile
   final int? postId;
   final String? ownerUsername;
 
@@ -47,56 +48,19 @@ class CollectionCard extends StatelessWidget {
     return 'Baru saja';
   }
 
-  void _showDeleteDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      barrierColor: AppColors.barrier,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-        ),
-        title: const Text(
-          'Hapus Postingan?',
-          style: TextStyle(
-            color: AppColors.danger,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        content: Text(
-          'Postingan "${post?.title ?? ''}" akan dihapus permanen dan tidak bisa dikembalikan.',
-          style: const TextStyle(color: AppColors.text),
-        ),
-        actions: [
-          OutlinedButton(
-            onPressed: () => Navigator.pop(ctx),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.primary,
-              side: const BorderSide(color: AppColors.primary),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.lg),
-              ),
-            ),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              onDeleteConfirmed?.call();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.danger,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.lg),
-              ),
-            ),
-            child: const Text('Ya, Hapus'),
-          ),
-        ],
-      ),
+  Future<void> _showDeleteDialog(BuildContext context) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Hapus Postingan?',
+      message:
+          'Postingan berikut akan dihapus permanen dan tidak bisa dikembalikan',
+      confirmLabel: 'Ya, Hapus',
+      cancelLabel: 'Batal',
+      danger: true,
     );
+    if (confirmed) {
+      onDeleteConfirmed?.call();
+    }
   }
 
   Future<void> _openDetail(BuildContext context, int id) async {
@@ -144,6 +108,7 @@ class CollectionCard extends StatelessWidget {
         ),
       );
     }
+
     final currentPost = post!;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -189,6 +154,7 @@ class CollectionCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
+
             // Tombol Like (.btn-like)
             InkWell(
               onTap: onToggleLike,
@@ -238,7 +204,7 @@ class CollectionCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
-            // Judul Tanaman (.card-title)
+            // Judul Tanaman
             Text(
               currentPost.title,
               maxLines: isDetailView ? null : 1,
@@ -253,7 +219,7 @@ class CollectionCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
 
-            // Deskripsi (.card-desc)
+            // Deskripsi
             Text(
               currentPost.description,
               maxLines: isDetailView ? null : 2,
@@ -285,7 +251,7 @@ class CollectionCard extends StatelessWidget {
             ),
             const SizedBox(height: 2),
 
-            // Waktu Relatif (.card-time)
+            // Waktu Relatif
             Text(
               _formatRelativeTime(currentPost.createdAt),
               style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
@@ -297,49 +263,30 @@ class CollectionCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  OutlinedButton(
-                    onPressed: () async {
-                      final updated = await Navigator.of(context).pushNamed(
-                        Routes.collectionForm,
-                        arguments: currentPost.id,
-                      );
-                      if (updated == true) {
-                        onEditSuccess?.call();
-                      }
-                    },
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.primary),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.md),
-                      ),
+                  Flexible(
+                    child: AppButton(
+                      label: 'Edit',
+                      variant: AppButtonVariant.outline,
+                      size: AppButtonSize.sm,
+                      onPressed: () async {
+                        final updated = await Navigator.of(context).pushNamed(
+                          Routes.collectionForm,
+                          arguments: currentPost.id,
+                        );
+                        if (updated == true) {
+                          onEditSuccess?.call();
+                        }
+                      },
                     ),
-                    child: const Text('Edit', style: TextStyle(fontSize: 12)),
                   ),
                   const SizedBox(width: 8),
-                  ElevatedButton(
-                    onPressed: () => _showDeleteDialog(context),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.danger,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.md),
-                      ),
+                  Flexible(
+                    child: AppButton(
+                      label: 'Hapus',
+                      variant: AppButtonVariant.danger,
+                      size: AppButtonSize.sm,
+                      onPressed: () => _showDeleteDialog(context),
                     ),
-                    child: const Text('Hapus', style: TextStyle(fontSize: 12)),
                   ),
                 ],
               ),

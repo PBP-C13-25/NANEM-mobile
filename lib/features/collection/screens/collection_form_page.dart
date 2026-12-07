@@ -8,6 +8,13 @@ import '../../../core/api/api_error.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/widgets/app_alert.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/app_spinner.dart';
+import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/nanem_app_bar.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../service/collection_api_service.dart';
 import '../widgets/platform_network_image.dart';
 
@@ -76,17 +83,13 @@ class _CollectionFormPageState extends State<CollectionFormPage> {
     if (picked == null) return;
 
     final bytes = await picked.readAsBytes();
-    const maxBytes = 5 * 1024 * 1024; // Maks. 5MB sesuai ketentuan form
+    const maxBytes = 5 * 1024 * 1024;
     if (bytes.lengthInBytes > maxBytes) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: AppColors.toastWarning,
-            content: Text(
-              'Ukuran foto maksimal 5MB.',
-              style: TextStyle(color: AppColors.toastWarningText),
-            ),
-          ),
+        showToast(
+          context,
+          'Ukuran foto maksimal 5MB.',
+          type: MessageType.warning,
         );
       }
       return;
@@ -110,14 +113,10 @@ class _CollectionFormPageState extends State<CollectionFormPage> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     if (!isEdit && _selectedFile == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          backgroundColor: AppColors.toastWarning,
-          content: Text(
-            'Wajib melampirkan foto tanaman!',
-            style: TextStyle(color: AppColors.toastWarningText),
-          ),
-        ),
+      showToast(
+        context,
+        'Wajib melampirkan foto tanaman!',
+        type: MessageType.warning,
       );
       return;
     }
@@ -138,7 +137,15 @@ class _CollectionFormPageState extends State<CollectionFormPage> {
           photo: _selectedFile!,
         );
       }
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) {
+        showToast(
+          context,
+          isEdit
+              ? 'Postingan berhasil diperbarui.'
+              : 'Postingan berhasil dibuat.',
+        );
+        Navigator.of(context).pop(true);
+      }
     } on ApiException catch (error) {
       if (mounted) showApiError(context, error);
     } finally {
@@ -151,20 +158,6 @@ class _CollectionFormPageState extends State<CollectionFormPage> {
     _titleController.dispose();
     _descController.dispose();
     super.dispose();
-  }
-
-  Widget _buildFieldLabel(String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 13.5,
-          fontWeight: FontWeight.w700,
-          color: AppColors.text,
-        ),
-      ),
-    );
   }
 
   Widget _buildPhotoPickerZone(bool hasExistingPhoto) {
@@ -248,14 +241,14 @@ class _CollectionFormPageState extends State<CollectionFormPage> {
       );
     }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(AppIcons.leaf, size: 30, color: AppColors.text),
-          const SizedBox(height: 12),
-          const Text(
+          Icon(AppIcons.leaf, size: 30, color: AppColors.text),
+          SizedBox(height: 12),
+          Text(
             'Klik untuk pilih foto dari galeri',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -264,8 +257,8 @@ class _CollectionFormPageState extends State<CollectionFormPage> {
               color: AppColors.text,
             ),
           ),
-          const SizedBox(height: 6),
-          const Text(
+          SizedBox(height: 6),
+          Text(
             'Format JPG, PNG, atau WEBP (Maks. 5MB)',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: AppColors.muted),
@@ -281,81 +274,26 @@ class _CollectionFormPageState extends State<CollectionFormPage> {
         _existingPhotoUrl != null && _existingPhotoUrl!.isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(AppIcons.arrowLeft, color: AppColors.primary),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(isEdit ? 'Edit Postingan' : 'Buat Postingan'),
-      ),
+      appBar: const NanemAppBar(),
       body: _isInitializing
-          ? const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            )
+          ? const Center(child: AppSpinner())
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16),
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppRadius.card),
-                  border: Border.all(color: AppColors.border),
-                ),
+              child: AppCard(
+                title: isEdit
+                    ? 'Edit Postingan Tanaman'
+                    : 'Buat Postingan Baru',
+                text: isEdit ? 'Perbarui informasi koleksi tanamanmu.' : 'Bagikan koleksi atau cerita tanaman hias favoritmu ke komunitas.',
                 child: Form(
                   key: _formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Header Form seperti Web
-                      Text(
-                        isEdit
-                            ? 'Edit Postingan Tanaman'
-                            : 'Buat Postingan Baru',
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.text,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        isEdit ? 'Perbarui informasi koleksi tanamanmu.' : 'Bagikan koleksi atau cerita tanaman hias favoritmu ke komunitas.',
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          color: AppColors.muted,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-
                       // 1. Judul Tanaman
-                      _buildFieldLabel('Judul Tanaman'),
-                      TextFormField(
+                      AppTextField(
+                        label: 'Judul Tanaman',
                         controller: _titleController,
-                        decoration: InputDecoration(
-                          hintText: 'Contoh: Monstera Deliciosa Kesayangan',
-                          hintStyle: const TextStyle(color: AppColors.muted),
-                          filled: true,
-                          fillColor: AppColors.inputFill,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 14,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppRadius.box),
-                            borderSide: BorderSide.none,
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppRadius.box),
-                            borderSide: BorderSide.none,
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppRadius.box),
-                            borderSide: const BorderSide(
-                              color: AppColors.primary,
-                              width: 1.5,
-                            ),
-                          ),
-                        ),
+                        hint: 'Contoh: Monstera Deliciosa Kesayangan',
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return 'Judul tanaman wajib diisi.';
@@ -366,7 +304,15 @@ class _CollectionFormPageState extends State<CollectionFormPage> {
                       const SizedBox(height: 18),
 
                       // 2. Foto Tanaman (Langsung Galeri)
-                      _buildFieldLabel('Foto Tanaman'),
+                      const Text(
+                        'Foto Tanaman',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.text,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
                       GestureDetector(
                         key: const Key('photo_picker_zone'),
                         behavior: HitTestBehavior.opaque,
@@ -393,32 +339,11 @@ class _CollectionFormPageState extends State<CollectionFormPage> {
                       const SizedBox(height: 18),
 
                       // 3. Deskripsi
-                      _buildFieldLabel('Deskripsi'),
-                      TextFormField(
+                      AppTextField(
+                        label: 'Deskripsi',
                         controller: _descController,
                         maxLines: 4,
-                        decoration: InputDecoration(
-                          hintText: 'Ceritakan tentang tanaman ini... (maksimal 10 kata)',
-                          hintStyle: const TextStyle(color: AppColors.muted),
-                          filled: true,
-                          fillColor: AppColors.inputFill,
-                          contentPadding: const EdgeInsets.all(14),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppRadius.box),
-                            borderSide: BorderSide.none,
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppRadius.box),
-                            borderSide: BorderSide.none,
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppRadius.box),
-                            borderSide: const BorderSide(
-                              color: AppColors.primary,
-                              width: 1.5,
-                            ),
-                          ),
-                        ),
+                        hint: 'Ceritakan tentang tanaman ini... (maksimal 10 kata)',
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return 'Deskripsi wajib diisi.';
@@ -431,66 +356,24 @@ class _CollectionFormPageState extends State<CollectionFormPage> {
                       ),
                       const SizedBox(height: 22),
 
-                      // 4. Tombol Aksi (Rata kiri seperti Web)
+                      // 4. Tombol Aksi
                       Wrap(
                         spacing: 10,
                         runSpacing: 10,
                         children: [
-                          OutlinedButton(
+                          AppButton(
+                            label: 'Batal',
+                            variant: AppButtonVariant.outline,
                             onPressed: _isLoading
                                 ? null
                                 : () => Navigator.of(context).pop(),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.text,
-                              side: const BorderSide(color: AppColors.border),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 18,
-                                vertical: 12,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.md,
-                                ),
-                              ),
-                            ),
-                            child: const Text(
-                              'Batal',
-                              style: TextStyle(fontWeight: FontWeight.w600),
-                            ),
                           ),
-                          ElevatedButton(
-                            onPressed: _isLoading ? null : _submit,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                                vertical: 12,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.md,
-                                ),
-                              ),
-                            ),
-                            child: _isLoading
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : Text(
-                                    isEdit
-                                        ? 'Simpan Perubahan'
-                                        : 'Simpan Postingan',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
+                          AppButton(
+                            label: isEdit
+                                ? 'Simpan Perubahan'
+                                : 'Simpan Postingan',
+                            loading: _isLoading,
+                            onPressed: _submit,
                           ),
                         ],
                       ),
@@ -503,7 +386,6 @@ class _CollectionFormPageState extends State<CollectionFormPage> {
   }
 }
 
-/// Painter garis putus-putus (dashed border) untuk area upload foto seperti di web.
 class _DashedBorderPainter extends CustomPainter {
   _DashedBorderPainter({required this.color, required this.radius});
 

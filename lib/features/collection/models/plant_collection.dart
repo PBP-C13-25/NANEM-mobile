@@ -51,8 +51,12 @@ class PlantCollection {
       photoUrl: resolvedPhotoUrl,
       totalLikes: json['total_likes'] ?? 0,
       isLiked: json['is_liked'] ?? false,
-      createdAt: DateTime.parse(json['created_at']),
-      updatedAt: DateTime.parse(json['updated_at']),
+      createdAt:
+          DateTime.tryParse(json['created_at']?.toString() ?? '') ??
+          DateTime.now(),
+      updatedAt:
+          DateTime.tryParse(json['updated_at']?.toString() ?? '') ??
+          DateTime.now(),
     );
   }
 }
