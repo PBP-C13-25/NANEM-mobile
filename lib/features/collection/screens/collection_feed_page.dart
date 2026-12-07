@@ -79,7 +79,7 @@ class _CollectionFeedPageState extends State<CollectionFeedPage>
   void _startPolling() {
     _pollingTimer?.cancel();
     _pollingTimer = Timer.periodic(
-      const Duration(seconds: 7),
+      const Duration(seconds: 10),
       (_) => _silentRefresh(),
     );
   }

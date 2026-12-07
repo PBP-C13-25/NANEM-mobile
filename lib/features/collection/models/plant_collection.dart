@@ -1,3 +1,4 @@
+import '../../../core/api/json_utils.dart';
 import '../../../core/config.dart';
 
 class PlantCollection {
@@ -25,38 +26,36 @@ class PlantCollection {
     required this.updatedAt,
   });
 
-  factory PlantCollection.fromJson(Map<String, dynamic> json) {
-    final rawPhoto = (json['photo'] ?? '').toString().trim();
-    String resolvedPhotoUrl;
+  factory PlantCollection.fromJson(Map<String, dynamic> json) =>
+      PlantCollection(
+        id: asInt(json['id']),
+        ownerId: asInt(json['owner']),
+        ownerUsername: asStringOrNull(json['owner_username']) ?? 'User',
+        title: asStringOrNull(json['title']) ?? '',
+        description: asStringOrNull(json['description']) ?? '',
+        photoUrl: _resolvePhoto(json['photo']),
+        totalLikes: asInt(json['total_likes']),
+        isLiked: json['is_liked'] == true,
+        createdAt: asDateOrNull(json['created_at']) ?? DateTime.now(),
+        updatedAt: asDateOrNull(json['updated_at']) ?? DateTime.now(),
+      );
 
-    if (rawPhoto.isEmpty) {
-      resolvedPhotoUrl = '';
-    } else if (rawPhoto.startsWith('http://') ||
-        rawPhoto.startsWith('https://')) {
-      resolvedPhotoUrl =
-          rawPhoto.startsWith('http://jihan-nabiilah-nanem.pws.cs.ui.ac.id')
-          ? rawPhoto.replaceFirst('http://', 'https://')
-          : rawPhoto;
-    } else {
-      resolvedPhotoUrl =
-          '${Config.baseUrl}${rawPhoto.startsWith('/') ? '' : '/'}$rawPhoto';
+  /// URL foto siap dipakai. Server di balik proxy PWS kadang mengirim `http://`
+  /// untuk host-nya sendiri; kalau aplikasi memakai https ke host yang sama,
+  /// ubah ke https (tanpa menulis alamat PWS di sini).
+  static String _resolvePhoto(Object? raw) {
+    final photo = (raw ?? '').toString().trim();
+    if (photo.isEmpty) return '';
+    final uri = Uri.tryParse(photo);
+    if (uri == null || !uri.hasScheme) {
+      return '${Config.baseUrl}${photo.startsWith('/') ? '' : '/'}$photo';
     }
-
-    return PlantCollection(
-      id: json['id'],
-      ownerId: json['owner'],
-      ownerUsername: json['owner_username'] ?? 'User',
-      title: json['title'] ?? '',
-      description: json['description'] ?? '',
-      photoUrl: resolvedPhotoUrl,
-      totalLikes: json['total_likes'] ?? 0,
-      isLiked: json['is_liked'] ?? false,
-      createdAt:
-          DateTime.tryParse(json['created_at']?.toString() ?? '') ??
-          DateTime.now(),
-      updatedAt:
-          DateTime.tryParse(json['updated_at']?.toString() ?? '') ??
-          DateTime.now(),
-    );
+    final base = Uri.parse(Config.baseUrl);
+    if (uri.scheme == 'http' &&
+        base.scheme == 'https' &&
+        uri.host == base.host) {
+      return uri.replace(scheme: 'https').toString();
+    }
+    return photo;
   }
 }

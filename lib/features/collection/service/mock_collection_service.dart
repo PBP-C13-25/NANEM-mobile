@@ -13,7 +13,7 @@ class MockCollectionService extends CollectionApiService {
     PlantCollection(
       id: 1,
       ownerId: 1,
-      ownerUsername: 'zhafira',
+      ownerUsername: 'jihan',
       title: 'Monstera Deliciosa Kesayangan',
       description: 'Daun baru mulai membelah cantik di teras rumah.',
       photoUrl: '',
@@ -25,7 +25,7 @@ class MockCollectionService extends CollectionApiService {
     PlantCollection(
       id: 2,
       ownerId: 2,
-      ownerUsername: 'jihan',
+      ownerUsername: 'admin',
       title: 'Calathea Orbifolia',
       description: 'Suka tempat teduh dan kelembapan tinggi setiap pagi.',
       photoUrl: '',
