@@ -43,6 +43,7 @@ class PlantImage extends StatelessWidget {
               width: double.infinity,
               fit: BoxFit.cover,
               semanticLabel: name,
+              webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
               errorBuilder: (_, _, _) => fallback,
             ),
     );
