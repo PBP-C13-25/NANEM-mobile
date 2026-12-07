@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/api/api_exception.dart';
 import '../../../core/widgets/widgets.dart';
 import '../models/plant.dart';
 import '../models/plant_validation.dart';
@@ -138,15 +139,15 @@ class _PlantFormPageState extends State<PlantFormPage> {
             : 'Tanaman berhasil diperbarui.',
       );
       Navigator.of(context).pop(true);
-    } on CatalogApiException catch (error) {
+    } on ApiException catch (error) {
       if (!mounted) return;
+      final formFields = _values.keys.toList();
       final fields = {
-        for (final entry in error.fields.entries)
-          entry.key: entry.value.join(' '),
+        for (final field in formFields) field: ?error.fieldError(field),
       };
       _showErrors(
         fields,
-        fields['__all__'] ?? fields['non_field_errors'] ?? error.message,
+        error.formError(formFields) ?? 'Periksa kembali field yang ditandai.',
       );
     } catch (error) {
       if (mounted) _showErrors({}, catalogErrorText(error));

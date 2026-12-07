@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nanem_mobile/core/api/api_exception.dart';
 import 'package:nanem_mobile/core/theme/app_theme.dart';
 import 'package:nanem_mobile/core/widgets/widgets.dart';
 import 'package:nanem_mobile/features/catalog/models/plant.dart';
 import 'package:nanem_mobile/features/catalog/screens/catalog_page.dart';
 import 'package:nanem_mobile/features/catalog/screens/plant_detail_page.dart';
-import 'package:nanem_mobile/features/catalog/service/catalog_service.dart';
 import 'package:nanem_mobile/features/guide/widgets/guide_section.dart';
 
 import 'catalog_test_support.dart';
@@ -118,7 +118,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Tanaman tidak ditemukan'), findsOneWidget);
     service.onList = (_, _) async =>
-        throw const CatalogApiException('Koneksi terputus.');
+        throw const ApiException('Koneksi terputus.');
     await tester.tap(find.text('Atur ulang'));
     await tester.pumpAndSettle();
     expect(find.text('Data belum bisa dimuat'), findsOneWidget);
@@ -147,7 +147,7 @@ void main() {
     tester,
   ) async {
     service.onDetail = (_) async =>
-        throw const CatalogApiException('Missing', statusCode: 404);
+        throw const ApiException('Missing', statusCode: 404);
     await open(tester, PlantDetailPage(plantId: 7, service: service));
     await tester.pumpAndSettle();
     expect(find.text('Tanaman tidak ditemukan'), findsOneWidget);

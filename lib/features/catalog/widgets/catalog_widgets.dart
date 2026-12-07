@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/widgets.dart';
-import '../service/catalog_service.dart';
+import '../../../core/api/api_exception.dart';
 
 class PlantImage extends StatelessWidget {
   const PlantImage({
@@ -96,7 +96,7 @@ class PlantSelect extends StatelessWidget {
   );
 }
 
-String catalogErrorText(Object? error) => error is CatalogApiException
+String catalogErrorText(Object? error) => error is ApiException
     ? error.message
     : 'Data belum dapat dimuat. Silakan coba lagi.';
 

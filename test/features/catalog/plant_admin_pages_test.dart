@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nanem_mobile/app/routes.dart';
+import 'package:nanem_mobile/core/api/api_exception.dart';
 import 'package:nanem_mobile/core/theme/app_theme.dart';
 import 'package:nanem_mobile/features/catalog/models/plant.dart';
 import 'package:nanem_mobile/features/catalog/screens/manage_plants_page.dart';
 import 'package:nanem_mobile/features/catalog/screens/plant_form_page.dart';
-import 'package:nanem_mobile/features/catalog/service/catalog_service.dart';
 import 'package:nanem_mobile/features/catalog/widgets/catalog_widgets.dart';
 
 import 'catalog_test_support.dart';
@@ -139,10 +139,10 @@ void main() {
   testWidgets(
     'Server field errors stay on the form and preserve entered data',
     (tester) async {
-      service.onSave = (_, _) async => throw const CatalogApiException(
+      service.onSave = (_, _) async => throw const ApiException(
         'Periksa kembali data tanaman.',
         statusCode: 400,
-        fields: {
+        fieldErrors: {
           'name': ['Nama sudah digunakan.'],
         },
       );
@@ -170,7 +170,7 @@ void main() {
   testWidgets('A missing edit target never displays an empty editable form', (
     tester,
   ) async {
-    service.onDetail = (_) async => throw const CatalogApiException(
+    service.onDetail = (_) async => throw const ApiException(
       'Data tanaman tidak ditemukan.',
       statusCode: 404,
     );

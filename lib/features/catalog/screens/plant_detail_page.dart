@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/api/api_exception.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../guide/widgets/guide_section.dart';
 import '../models/plant.dart';
@@ -50,7 +51,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              if (error is CatalogApiException && error.statusCode == 404)
+              if (error is ApiException && error.isNotFound)
                 EmptyState(
                   title: 'Tanaman tidak ditemukan',
                   text: 'Tanaman ini mungkin sudah dihapus dari katalog.',
