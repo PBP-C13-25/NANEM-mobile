@@ -64,4 +64,31 @@ void main() {
       expect(plantBooleanLabel(null), 'Belum diketahui');
     },
   );
+
+  test('Field null atau tipe berbeda dari server tidak membuat crash', () {
+    final plant = Plant.fromJson({
+      'id': '7',
+      'name': null,
+      'category': null,
+      'space_needed': null,
+      'supports_soil': null,
+      'sunlight': null,
+      'indoor': 'ya',
+      'temp_min': '18.5',
+    });
+    expect(plant.id, 7);
+    expect(plant.name, '');
+    expect(plant.spaceLabel, 'Belum diketahui');
+    expect(plant.supportsSoil, isTrue);
+    expect(plant.supportsHydroponic, isFalse);
+    expect(plant.sunlight, isEmpty);
+    expect(plant.indoor, isNull);
+    expect(plant.tempMin, 18.5);
+  });
+
+  test('Halaman tanpa results tetap terbaca sebagai daftar kosong', () {
+    final page = PlantPage.fromJson({'count': null, 'results': null});
+    expect(page.count, 0);
+    expect(page.results, isEmpty);
+  });
 }

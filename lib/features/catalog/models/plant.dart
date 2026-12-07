@@ -1,3 +1,5 @@
+import '../../../core/api/json_utils.dart';
+
 const plantCategories = {
   'sayur': 'Sayur',
   'buah': 'Buah',
@@ -67,28 +69,33 @@ class Plant {
       rainfallMin,
       rainfallMax;
 
+  /// Toleran terhadap field kosong/null/tipe berbeda dari server,
+  /// supaya satu data rusak tidak membuat seluruh katalog gagal tampil.
   factory Plant.fromJson(Map<String, dynamic> json) => Plant(
-    id: json['id'] as int,
-    name: json['name'] as String,
-    scientificName: json['scientific_name'] as String? ?? '',
-    description: json['description'] as String? ?? '',
-    imageUrl: json['image_url'] as String? ?? '',
-    category: json['category'] as String,
-    spaceNeeded: json['space_needed'] as String,
-    supportsSoil: json['supports_soil'] as bool,
-    supportsHydroponic: json['supports_hydroponic'] as bool,
-    sunlight: List<String>.from(json['sunlight'] as List? ?? []),
-    watering: json['watering'] as String? ?? '',
-    careLevel: json['care_level'] as String? ?? '',
-    indoor: json['indoor'] as bool?,
-    droughtTolerant: json['drought_tolerant'] as bool?,
-    tempMin: (json['temp_min'] as num?)?.toDouble(),
-    tempMax: (json['temp_max'] as num?)?.toDouble(),
-    humidityMin: (json['humidity_min'] as num?)?.toDouble(),
-    humidityMax: (json['humidity_max'] as num?)?.toDouble(),
-    rainfallMin: (json['rainfall_min'] as num?)?.toDouble(),
-    rainfallMax: (json['rainfall_max'] as num?)?.toDouble(),
+    id: asInt(json['id']),
+    name: asStringOrNull(json['name']) ?? '',
+    scientificName: asStringOrNull(json['scientific_name']) ?? '',
+    description: asStringOrNull(json['description']) ?? '',
+    imageUrl: asStringOrNull(json['image_url']) ?? '',
+    category: asStringOrNull(json['category']) ?? '',
+    spaceNeeded: asStringOrNull(json['space_needed']) ?? '',
+    // Default sama dengan konstruktor: tanah = ya, hidroponik = tidak.
+    supportsSoil: json['supports_soil'] != false,
+    supportsHydroponic: json['supports_hydroponic'] == true,
+    sunlight: [for (final item in asList(json['sunlight'])) item.toString()],
+    watering: asStringOrNull(json['watering']) ?? '',
+    careLevel: asStringOrNull(json['care_level']) ?? '',
+    indoor: _boolOrNull(json['indoor']),
+    droughtTolerant: _boolOrNull(json['drought_tolerant']),
+    tempMin: asDoubleOrNull(json['temp_min']),
+    tempMax: asDoubleOrNull(json['temp_max']),
+    humidityMin: asDoubleOrNull(json['humidity_min']),
+    humidityMax: asDoubleOrNull(json['humidity_max']),
+    rainfallMin: asDoubleOrNull(json['rainfall_min']),
+    rainfallMax: asDoubleOrNull(json['rainfall_max']),
   );
+
+  static bool? _boolOrNull(Object? value) => value is bool ? value : null;
 
   String get categoryLabel => plantCategories[category] ?? category;
   String get spaceLabel => plantSpaces[spaceNeeded] ?? 'Belum diketahui';
@@ -138,12 +145,12 @@ class PlantPage {
   final String? next, previous;
 
   factory PlantPage.fromJson(Map<String, dynamic> json) => PlantPage(
-    count: json['count'] as int,
-    next: json['next'] as String?,
-    previous: json['previous'] as String?,
-    results: (json['results'] as List)
-        .map((row) => Plant.fromJson(row as Map<String, dynamic>))
-        .toList(),
+    count: asInt(json['count']),
+    next: asStringOrNull(json['next']),
+    previous: asStringOrNull(json['previous']),
+    results: [
+      for (final row in asList(json['results'])) Plant.fromJson(asMap(row)),
+    ],
   );
 }
 
