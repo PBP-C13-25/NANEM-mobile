@@ -113,7 +113,7 @@ class _GuideFormPageState extends State<GuideFormPage> {
     isHarvestable: _harvestable,
     harvestDaysMin: _harvestable ? int.tryParse(_daysMin.text.trim()) : null,
     harvestDaysMax: _harvestable ? int.tryParse(_daysMax.text.trim()) : null,
-    harvestNote: _harvestNote.text.trim(),
+    harvestNote: _harvestable ? _harvestNote.text.trim() : '',
   );
 
   String? _validateSteps(String? value) =>

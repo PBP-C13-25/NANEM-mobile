@@ -10,8 +10,9 @@ import '../models/guide.dart';
 
 /// Kelola Panduan — PIC: Nicholas.
 /// Route: Routes.adminGuides, arguments: int? plantId (opsional, dari Kelola Tanaman) (admin).
-/// Dibuka dari menu admin di Profil Saya. Kalau plantId ada, form panduan
-/// tanaman itu langsung dibuka.
+/// Dibuka dari menu admin di Profil Saya. Kalau plantId ada (dari Kelola
+/// Tanaman), form panduan tanaman itu langsung dibuka, lalu kembali ke
+/// Kelola Tanaman setelah form ditutup.
 class ManageGuidesPage extends StatefulWidget {
   const ManageGuidesPage({super.key, this.plantId});
 
@@ -33,10 +34,21 @@ class _ManageGuidesPageState extends State<ManageGuidesPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _load();
       final plantId = widget.plantId;
-      if (plantId != null) _openForm(plantId);
+      if (plantId != null) {
+        _openFormThenClose(plantId);
+      } else {
+        _load();
+      }
     });
+  }
+
+  /// Dibuka dari Kelola Tanaman untuk satu tanaman: langsung ke form,
+  /// lalu kembali ke Kelola Tanaman (bukan ke daftar semua panduan).
+  Future<void> _openFormThenClose(int plantId) async {
+    await Navigator.of(context)
+        .pushNamed(Routes.adminGuideForm, arguments: plantId);
+    if (mounted) Navigator.of(context).pop();
   }
 
   Future<void> _load() async {
