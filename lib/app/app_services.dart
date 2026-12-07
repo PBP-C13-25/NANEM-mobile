@@ -8,6 +8,10 @@ import '../features/profile/service/mock_profile_service.dart';
 import '../features/profile/service/profile_service.dart';
 import '../features/recommendation/service/mock_recommendation_service.dart';
 import '../features/recommendation/service/recommendation_service.dart';
+import '../features/guide/service/guide_service.dart';
+import '../features/guide/service/mock_guide_service.dart';
+import '../features/collection/service/collection_api_service.dart';
+import '../features/collection/service/mock_collection_service.dart';
 
 /// Daftar semua service aplikasi. Halaman memanggil service lewat sini:
 ///   AppServices.recommendation.generate(input)
@@ -38,4 +42,12 @@ class AppServices {
   static final ProfileService profile = Config.useMock
       ? MockProfileService()
       : HttpProfileService(client);
+
+  static GuideService guide = Config.useMock
+      ? MockGuideService()
+      : HttpGuideService(client);
+
+  static CollectionApiService collection = Config.useMock
+      ? MockCollectionService()
+      : CollectionApiService(client);
 }
