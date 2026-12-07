@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
@@ -28,7 +28,11 @@ extension MessageTypeIcon on MessageType {
 /// if (_error != null) AppAlert(message: _error!, type: MessageType.error)
 /// ```
 class AppAlert extends StatelessWidget {
-  const AppAlert({super.key, required this.message, this.type = MessageType.info});
+  const AppAlert({
+    super.key,
+    required this.message,
+    this.type = MessageType.info,
+  });
 
   final String message;
   final MessageType type;
@@ -38,7 +42,10 @@ class AppAlert extends StatelessWidget {
     final (background, foreground) = switch (type) {
       MessageType.success => (AppColors.messageSuccess, AppColors.toastSuccess),
       MessageType.error => (AppColors.messageError, AppColors.danger),
-      MessageType.warning => (AppColors.messageWarning, AppColors.toastWarningIcon),
+      MessageType.warning => (
+        AppColors.messageWarning,
+        AppColors.toastWarningIcon,
+      ),
       MessageType.info => (AppColors.messageInfo, AppColors.text),
     };
 
@@ -62,7 +69,9 @@ class AppAlert extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14.5,
                 height: 1.4,
-                color: type == MessageType.error ? AppColors.danger : AppColors.text,
+                color: type == MessageType.error
+                    ? AppColors.danger
+                    : AppColors.text,
               ),
             ),
           ),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
@@ -55,7 +55,11 @@ class AppBottomNav extends StatelessWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({required this.item, required this.active, required this.onTap});
+  const _NavItem({
+    required this.item,
+    required this.active,
+    required this.onTap,
+  });
 
   final AppBottomNavItem item;
   final bool active;
@@ -93,7 +97,9 @@ class _NavItem extends StatelessWidget {
                   child: Container(
                     decoration: const BoxDecoration(
                       color: AppColors.primary,
-                      borderRadius: BorderRadius.vertical(bottom: Radius.circular(3)),
+                      borderRadius: BorderRadius.vertical(
+                        bottom: Radius.circular(3),
+                      ),
                     ),
                   ),
                 ),
@@ -114,7 +120,9 @@ class _NavItem extends StatelessWidget {
                         maxLines: 1,
                         style: TextStyle(
                           fontSize: 12,
-                          fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                          fontWeight: active
+                              ? FontWeight.w600
+                              : FontWeight.w500,
                           color: color,
                         ),
                       ),

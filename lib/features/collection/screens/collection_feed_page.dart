@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/widgets/widgets.dart';
@@ -13,7 +13,8 @@ class CollectionFeedPage extends StatelessWidget {
     return PlaceholderPage(
       title: 'Koleksi Tanaman',
       pic: 'Zhafira',
-      description: 'feed postingan semua pengguna + suka, kolom cari pengguna '
+      description:
+          'feed postingan semua pengguna + suka, kolom cari pengguna '
           '→ GET /api/collections/.',
       links: [
         PlaceholderLink(

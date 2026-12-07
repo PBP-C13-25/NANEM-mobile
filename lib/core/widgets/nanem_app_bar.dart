@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
@@ -6,7 +6,7 @@ import 'brand.dart';
 
 /// AppBar standar NANEM: logo + "Nanem" di semua halaman.
 ///
-/// Tombol tutup (X) otomatis di pojok KANAN
+/// Tombol tutup (X) otomatis di pojok KANAN, supaya mudah dijangkau jempol:
 /// - halaman tab (di dalam HomeShell) → tanpa tombol tutup
 /// - halaman yang dibuka dengan push (detail, form, dll.) → ada tombol X
 /// Tombol back bawaan HP / gesture geser tetap berfungsi seperti biasa.

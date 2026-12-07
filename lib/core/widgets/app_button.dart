@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import 'app_spinner.dart';
@@ -8,7 +8,7 @@ enum AppButtonVariant { primary, danger, dark, ghost, outline }
 
 /// Tinggi tombol. Web memakai 40px; di HP default dibuat 44 agar mudah ditekan.
 enum AppButtonSize {
-  sm(36),
+  sm(40),
   md(44),
   lg(52);
 
