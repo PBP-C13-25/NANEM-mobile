@@ -48,6 +48,7 @@ class _PlantListPageState extends State<PlantListPage> {
   }
 
   void _setFilter(String field, String value) {
+    if ((_filters[field] ?? '') == value) return;
     _filters = {..._filters, field: value};
     _page = 1;
     _reload();
@@ -135,7 +136,6 @@ class _PlantListPageState extends State<PlantListPage> {
   Future<void> _openPlant(Plant plant) async {
     await Navigator.of(context)
         .pushNamed(Routes.plantDetail, arguments: plant.id);
-    if (mounted) _reload();
   }
 
   Future<void> _edit({Plant? plant}) async {

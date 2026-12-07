@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nanem_mobile/app/routes.dart';
 import 'package:nanem_mobile/core/api/api_exception.dart';
 import 'package:nanem_mobile/core/theme/app_theme.dart';
 import 'package:nanem_mobile/core/widgets/widgets.dart';
@@ -21,6 +22,7 @@ void main() {
     Widget page, {
     double width = 390,
     double scale = 1,
+    RouteFactory? onGenerateRoute,
   }) async {
     tester.view.physicalSize = Size(width, 844);
     tester.view.devicePixelRatio = 1;
@@ -30,6 +32,7 @@ void main() {
       MaterialApp(
         theme: AppTheme.light,
         home: page,
+        onGenerateRoute: onGenerateRoute,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: TextScaler.linear(scale)),
@@ -66,6 +69,86 @@ void main() {
     expect(service.lists.last.$1['q'], 'kangkung');
     expect(service.lists.last.$1['category'], 'sayur');
     expect(service.lists.last.$2, 1);
+  });
+
+  testWidgets('Enter sends a pending search once and skips the same query', (
+    tester,
+  ) async {
+    await open(tester, CatalogPage(service: service));
+    await tester.pumpAndSettle();
+    final search = find.byType(TextField);
+
+    await tester.enterText(search, 'kangkung');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+    expect(service.lists.length, 2);
+    expect(service.lists.last.$1['q'], 'kangkung');
+
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(service.lists.length, 2);
+
+    await tester.enterText(search, ' kangkung ');
+    await tester.pump(const Duration(milliseconds: 450));
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(service.lists.length, 2);
+
+    await tester.enterText(search, 'bayam');
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(service.lists.length, 3);
+    expect(service.lists.last.$1['q'], 'bayam');
+  });
+
+  testWidgets('Returning from detail keeps the catalog scroll and results', (
+    tester,
+  ) async {
+    service.onList = (_, _) async => PlantPage(
+      count: 4,
+      results: [
+        for (var id = 1; id <= 4; id++)
+          Plant(
+            id: id,
+            name: 'Tanaman $id',
+            category: 'sayur',
+            spaceNeeded: 'small',
+          ),
+      ],
+    );
+    await open(
+      tester,
+      CatalogPage(service: service),
+      onGenerateRoute: (settings) {
+        expect(settings.name, Routes.plantDetail);
+        expect(settings.arguments, 3);
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) =>
+              Scaffold(appBar: AppBar(title: const Text('Detail uji'))),
+        );
+      },
+    );
+    await tester.pumpAndSettle();
+    final catalogScroll = find.byType(Scrollable).first;
+    final detailButton = find.text('Lihat tanaman').at(2);
+    await tester.scrollUntilVisible(
+      detailButton,
+      350,
+      scrollable: catalogScroll,
+    );
+    await tester.pumpAndSettle();
+    final position = tester.state<ScrollableState>(catalogScroll).position;
+    final offset = position.pixels;
+    expect(offset, greaterThan(0));
+
+    await tester.tap(detailButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Detail uji'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(service.lists, hasLength(1));
+    expect(position.pixels, offset);
+    expect(detailButton.hitTestable(), findsOneWidget);
   });
 
   testWidgets('Bottom sheet applies media filter with existing category', (
