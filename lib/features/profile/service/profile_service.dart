@@ -10,9 +10,9 @@ abstract class ProfileService {
 
   /// PATCH /api/profile/edit/
   Future<UserProfile> updateProfile({
-    required String firstName,
-    required String username,
-    required String name,
+    String? firstName,
+    String? username,
+    String? name,
     Uint8List? photoBytes,
     String? photoFilename,
     bool clearPhoto = false,
@@ -41,16 +41,18 @@ class HttpProfileService implements ProfileService {
 
   @override
   Future<UserProfile> updateProfile({
-    required String firstName,
-    required String username,
-    required String name,
+    String? firstName,
+    String? username,
+    String? name,
     Uint8List? photoBytes,
     String? photoFilename,
     bool clearPhoto = false,
   }) async {
-    final cleanFirst = firstName.trim();
-    final cleanUsername = username.trim();
-    final cleanName = name.trim();
+    final fields = <String, String>{
+      if (firstName != null) 'first_name': firstName.trim(),
+      if (username != null) 'username': username.trim(),
+      if (name != null) 'name': name.trim(),
+    };
 
     dynamic data;
     if (photoBytes != null && photoBytes.isNotEmpty) {
@@ -60,24 +62,14 @@ class HttpProfileService implements ProfileService {
       data = await _client.multipartBytes(
         '/api/profile/edit/',
         method: 'PATCH',
-        fields: {
-          'first_name': cleanFirst,
-          'username': cleanUsername,
-          'name': cleanName,
-          if (clearPhoto) 'clear_photo': 'true',
-        },
+        fields: {...fields, if (clearPhoto) 'clear_photo': 'true'},
         photoBytes: photoBytes,
         filename: safeName,
       );
     } else {
       data = await _client.patch(
         '/api/profile/edit/',
-        body: {
-          'first_name': cleanFirst,
-          'username': cleanUsername,
-          'name': cleanName,
-          if (clearPhoto) 'clear_photo': true,
-        },
+        body: {...fields, if (clearPhoto) 'clear_photo': true},
       );
     }
 

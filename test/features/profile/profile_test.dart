@@ -1,13 +1,19 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nanem_mobile/app/app_services.dart';
 import 'package:nanem_mobile/core/api/api_client.dart';
 import 'package:nanem_mobile/core/api/api_exception.dart';
-import 'package:nanem_mobile/core/auth/app_user.dart';
+import 'package:nanem_mobile/core/auth/auth_state.dart';
+import 'package:nanem_mobile/core/config.dart';
 import 'package:nanem_mobile/core/mock/mock_session.dart';
+import 'package:nanem_mobile/core/theme/app_theme.dart';
 import 'package:nanem_mobile/features/profile/models/profile.dart';
+import 'package:nanem_mobile/features/profile/screens/edit_profile_page.dart';
 import 'package:nanem_mobile/features/profile/service/mock_profile_service.dart';
 import 'package:nanem_mobile/features/profile/service/profile_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -106,6 +112,58 @@ void main() {
       expect(updated.displayName, 'Jihan Baru');
     });
 
+    test('ganti username saja tidak mengirim field nama', () async {
+      late http.Request captured;
+      final client = ApiClient(
+        httpClient: MockClient((request) async {
+          captured = request;
+          return _json({
+            'username': 'kebun_baru',
+            'first_name': 'Nama Depan',
+            'name': 'Nama Profil',
+          }, 200);
+        }),
+      );
+
+      final updated = await HttpProfileService(client)
+          .updateProfile(username: ' kebun_baru ');
+
+      expect(jsonDecode(captured.body), {'username': 'kebun_baru'});
+      expect(updated.firstName, 'Nama Depan');
+      expect(updated.name, 'Nama Profil');
+    });
+
+    test(
+      'upload foto saja tidak mengirim identitas profil dalam multipart',
+      () async {
+        late http.Request captured;
+        final client = ApiClient(
+          httpClient: MockClient((request) async {
+            captured = request;
+            return _json({
+              'username': 'kebun',
+              'first_name': 'Nama Depan',
+              'name': 'Nama Profil',
+              'photo': 'https://example.com/barufoto.png',
+            }, 200);
+          }),
+        );
+
+        final updated = await HttpProfileService(client).updateProfile(
+          photoBytes: Uint8List.fromList([1, 2, 3]),
+          photoFilename: 'avatar.png',
+        );
+
+        expect(captured.method, 'PATCH');
+        expect(captured.url.path, '/api/profile/edit/');
+        expect(captured.body, contains('name="photo"; filename="avatar.png"'));
+        expect(captured.body, isNot(contains('name="first_name"')));
+        expect(captured.body, isNot(contains('name="name"')));
+        expect(captured.body, isNot(contains('name="username"')));
+        expect(updated.name, 'Nama Profil');
+      },
+    );
+
     test('deleteAccount mengirim DELETE ke /api/profile/delete/', () async {
       late http.Request captured;
       final client = ApiClient(
@@ -177,6 +235,70 @@ void main() {
       expect(found.first.username, 'jihan');
     });
   });
+
+  testWidgets(
+    'ganti username dari form menjaga nama profil dan menyinkronkan sesi',
+    (tester) async {
+      final auth = AuthState.instance;
+      MockSession.user = const AppUser(
+        id: 701,
+        username: 'kebun_profil_demo',
+        firstName: 'Nama Depan',
+        isStaff: true,
+      );
+      addTearDown(auth.logout);
+      await tester.runAsync(() async {
+        await auth.restoreSession();
+        await AppServices.profile.updateProfile(name: 'Nama Profil');
+      });
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const EditProfilePage(),
+                  ),
+                ),
+                child: const Text('Buka edit profil'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Buka edit profil'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      final fields = find.byType(TextFormField);
+      expect(
+        tester.widget<TextFormField>(fields.first).controller?.text,
+        'Nama Depan',
+      );
+      await tester.enterText(fields.at(1), 'kebun_profil_baru');
+
+      final save = find.text('Simpan Perubahan');
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Buka edit profil'), findsOneWidget);
+      expect(auth.user?.username, 'kebun_profil_baru');
+      expect(auth.user?.id, 701);
+      expect(auth.user?.isStaff, isTrue);
+      final saved = await tester.runAsync(AppServices.profile.getMyProfile);
+      expect(saved?.firstName, 'Nama Depan');
+      expect(saved?.name, 'Nama Profil');
+    },
+    skip: !Config.useMock,
+  );
 
   group('MockProfileService', () {
     test(

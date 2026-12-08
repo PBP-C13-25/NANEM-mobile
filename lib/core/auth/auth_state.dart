@@ -64,6 +64,25 @@ class AuthState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Sinkronkan identitas sesi dari respons simpan profil yang berhasil.
+  void updateProfileIdentity({
+    required int userId,
+    required String username,
+    required String firstName,
+  }) {
+    final current = _user;
+    if (current == null || current.id != userId) return;
+    if (current.username == username && current.firstName == firstName) return;
+
+    _user = AppUser(
+      id: current.id,
+      username: username,
+      firstName: firstName,
+      isStaff: current.isStaff,
+    );
+    notifyListeners();
+  }
+
   /// POST /api/auth/password/. Server memberi token baru (yang lama langsung
   /// mati), dan service menyimpannya, jadi user tetap masuk.
   Future<String> changePassword({

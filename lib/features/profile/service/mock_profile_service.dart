@@ -66,9 +66,9 @@ class MockProfileService implements ProfileService {
 
   @override
   Future<UserProfile> updateProfile({
-    required String firstName,
-    required String username,
-    required String name,
+    String? firstName,
+    String? username,
+    String? name,
     Uint8List? photoBytes,
     String? photoFilename,
     bool clearPhoto = false,
@@ -76,7 +76,7 @@ class MockProfileService implements ProfileService {
     await MockSession.delay();
     final sessionUser = _requireSessionUser();
     final current = _requireCurrentUser();
-    final cleanUsername = username.trim();
+    final cleanUsername = username?.trim() ?? current.username;
 
     if (cleanUsername.isEmpty) {
       throw const ApiException(
@@ -103,13 +103,6 @@ class MockProfileService implements ProfileService {
       );
     }
 
-    final resolvedName = name.trim().isNotEmpty
-        ? name.trim()
-        : firstName.trim();
-    final resolvedFirst = firstName.trim().isNotEmpty
-        ? firstName.trim()
-        : resolvedName;
-
     String nextPhoto = current.photo;
     if (clearPhoto) {
       nextPhoto = '';
@@ -122,8 +115,8 @@ class MockProfileService implements ProfileService {
 
     final updated = current.copyWith(
       username: cleanUsername,
-      firstName: resolvedFirst,
-      name: resolvedName,
+      firstName: firstName?.trim(),
+      name: name?.trim(),
       photo: nextPhoto,
       isStaff: sessionUser.isStaff || current.isStaff,
     );
@@ -132,7 +125,7 @@ class MockProfileService implements ProfileService {
     MockSession.user = AppUser(
       id: sessionUser.id,
       username: cleanUsername,
-      firstName: updated.firstName.isEmpty ? cleanUsername : updated.firstName,
+      firstName: updated.firstName,
       isStaff: sessionUser.isStaff,
     );
 

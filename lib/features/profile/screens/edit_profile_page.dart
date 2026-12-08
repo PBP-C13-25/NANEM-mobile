@@ -29,6 +29,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
   final _usernameController = TextEditingController();
   final ImagePicker _picker = ImagePicker();
 
+  String _initialFirstName = '';
+  String _initialUsername = '';
   String _existingPhotoUrl = '';
   Uint8List? _pickedPhotoBytes;
   String? _pickedPhotoFilename;
@@ -52,32 +54,37 @@ class _EditProfilePageState extends State<EditProfilePage> {
     super.dispose();
   }
 
+  void _setInitialIdentity({
+    required String firstName,
+    required String username,
+  }) {
+    _initialFirstName = firstName.trim();
+    _initialUsername = username.trim();
+    _nameController.text = firstName;
+    _usernameController.text = username;
+  }
+
   Future<void> _loadCurrentProfile() async {
     try {
       final profile = await AppServices.profile.getMyProfile();
       if (!mounted) return;
-      _nameController.text = profile.displayName;
-      _usernameController.text = profile.username;
+      _setInitialIdentity(
+        firstName: profile.firstName,
+        username: profile.username,
+      );
       _existingPhotoUrl = profile.photo.trim();
     } on ApiException catch (e) {
       if (!mounted) return;
       final authUser = AuthState.instance.user;
-      _nameController.text = authUser?.displayName ?? '';
-      _usernameController.text = authUser?.username ?? '';
+      _setInitialIdentity(
+        firstName: authUser?.firstName ?? '',
+        username: authUser?.username ?? '',
+      );
       setState(() => _errorMessage = e.message);
     } finally {
       if (mounted) {
         setState(() => _loadingInitial = false);
       }
-    }
-  }
-
-  Future<void> _refreshAuthUserSafely() async {
-    final dynamic auth = AuthState.instance;
-    try {
-      await auth.refreshUser();
-    } on NoSuchMethodError {
-      // Fallback jika branch belum memiliki method refreshUser().
     }
   }
 
@@ -126,6 +133,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   Future<void> _save() async {
+    if (_submitting) return;
+
     setState(() {
       _usernameErrorText = null;
       _errorMessage = null;
@@ -137,19 +146,26 @@ class _EditProfilePageState extends State<EditProfilePage> {
       _submitting = true;
     });
 
-    final cleanName = _nameController.text.trim();
-    final cleanUsername = _usernameController.text.trim();
+    final auth = AuthState.instance;
+    final userId = auth.user?.id;
+    final firstName = _nameController.text.trim();
+    final username = _usernameController.text.trim();
 
     try {
-      await AppServices.profile.updateProfile(
-        firstName: cleanName,
-        username: cleanUsername,
-        name: cleanName,
+      final updated = await AppServices.profile.updateProfile(
+        firstName: firstName == _initialFirstName ? null : firstName,
+        username: username == _initialUsername ? null : username,
         photoBytes: _pickedPhotoBytes,
         photoFilename: _pickedPhotoFilename,
         clearPhoto: _clearPhoto,
       );
-      await _refreshAuthUserSafely();
+      if (userId != null) {
+        auth.updateProfileIdentity(
+          userId: userId,
+          username: updated.username,
+          firstName: updated.firstName,
+        );
+      }
       if (!mounted) return;
       showToast(
         context,
