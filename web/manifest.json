@@ -1,11 +1,11 @@
 {
-    "name": "nanem_mobile",
-    "short_name": "nanem_mobile",
+    "name": "NANEM",
+    "short_name": "NANEM",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FFFFFF",
+    "theme_color": "#566246",
+    "description": "Temukan tanaman yang cocok dengan kondisi tempatmu dan rawat dengan panduan budidaya.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
