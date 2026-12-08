@@ -4,6 +4,8 @@ import '../features/auth/service/auth_service.dart';
 import '../features/auth/service/mock_auth_service.dart';
 import '../features/history/service/history_service.dart';
 import '../features/history/service/mock_history_service.dart';
+import '../features/profile/service/mock_profile_service.dart';
+import '../features/profile/service/profile_service.dart';
 import '../features/recommendation/service/mock_recommendation_service.dart';
 import '../features/recommendation/service/recommendation_service.dart';
 import '../features/guide/service/guide_service.dart';
@@ -35,6 +37,10 @@ class AppServices {
   static final HistoryService history = Config.useMock
       ? MockHistoryService()
       : HttpHistoryService(client);
+
+  static final ProfileService profile = Config.useMock
+      ? MockProfileService()
+      : HttpProfileService(client);
 
   static GuideService guide = Config.useMock
       ? MockGuideService()
