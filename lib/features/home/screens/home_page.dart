@@ -3,8 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/home_shell.dart';
 import '../../../app/routes.dart';
 import '../../../core/auth/auth_state.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/widgets.dart';
 
 /// Beranda NANEM, terbuka untuk semua pengguna.
@@ -19,32 +17,74 @@ class HomePage extends StatelessWidget {
       appBar: const NanemAppBar(),
       body: SafeArea(
         top: false,
-        child: ListenableBuilder(
-          listenable: session,
-          builder: (context, _) {
-            final displayName = session.user?.displayName;
-            return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 560),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _HomeHero(displayName: displayName),
-                      const SizedBox(height: 28),
-                      if (displayName == null)
-                        const _HowItWorks()
-                      else
-                        const _HomeShortcuts(),
-                    ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final sidePadding = constraints.maxWidth < 360 ? 12.0 : 20.0;
+
+            return ListenableBuilder(
+              listenable: session,
+              builder: (context, _) {
+                final displayName = session.user?.displayName;
+                return SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(
+                    sidePadding,
+                    20,
+                    sidePadding,
+                    28,
                   ),
-                ),
-              ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 560),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _HomeEntrance(
+                            duration: const Duration(milliseconds: 360),
+                            child: _HomeHero(displayName: displayName),
+                          ),
+                          const SizedBox(height: 28),
+                          _HomeEntrance(
+                            duration: const Duration(milliseconds: 520),
+                            child: displayName == null
+                                ? const _HowItWorks()
+                                : const _HomeShortcuts(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
             );
           },
         ),
       ),
+    );
+  }
+}
+
+class _HomeEntrance extends StatelessWidget {
+  const _HomeEntrance({required this.duration, required this.child});
+
+  final Duration duration;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      builder: (context, progress, child) => Opacity(
+        opacity: progress,
+        child: Transform.translate(
+          offset: Offset(0, (1 - progress) * 10),
+          child: child,
+        ),
+      ),
+      child: child,
     );
   }
 }
@@ -56,6 +96,8 @@ class _HomeHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final name = displayName;
+    final largeText = MediaQuery.textScalerOf(context).scale(15) >= 24;
     final textTheme = Theme.of(context).textTheme;
     final titleStyle = textTheme.headlineLarge?.copyWith(
       fontWeight: FontWeight.w800,
@@ -76,10 +118,10 @@ class _HomeHero extends StatelessWidget {
           children: [
             Semantics(
               header: true,
-              child: displayName == null
+              child: name == null
                   ? Text.rich(
                       const TextSpan(
-                        text: 'Bingung mau nanam apa? ',
+                        text: 'Bingung mau\nnanam apa?\n',
                         children: [
                           TextSpan(
                             text: 'Mulai dari tempatmu.',
@@ -89,7 +131,7 @@ class _HomeHero extends StatelessWidget {
                       ),
                       style: titleStyle,
                     )
-                  : Text('Halo, ${displayName!}!', style: titleStyle),
+                  : Text('Halo, $name!', style: titleStyle),
             ),
             const SizedBox(height: 12),
             Text(
@@ -100,8 +142,8 @@ class _HomeHero extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             AppButton(
-              label: 'Temukan tanamanmu',
-              icon: AppIcons.sprout,
+              label: largeText ? 'Cari tanaman' : 'Temukan tanamanmu',
+              icon: largeText ? null : AppIcons.sprout,
               size: AppButtonSize.lg,
               onPressed: () => HomeShell.goTo(context, AppTab.recommendation),
             ),
