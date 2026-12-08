@@ -56,7 +56,7 @@ void main() {
       findsOneWidget,
     );
     expect(_homeText('Cara kerja'), findsOneWidget);
-    expect(_homeText('Jelajahi NANEM'), findsNothing);
+    expect(_homeText('Akses cepat'), findsNothing);
 
     await _tapVisible(tester, _homeText('Temukan tanamanmu'));
 
@@ -90,6 +90,10 @@ void main() {
       expect(_homeText('Halo, Jihan!'), findsOneWidget);
       expect(_homeText('Cara kerja'), findsNothing);
 
+      await _tapVisible(tester, _homeText('Cari Rekomendasi'));
+      expect(find.byType(RecommendationFormPage).hitTestable(), findsOneWidget);
+
+      await _tapVisible(tester, find.text('Beranda'));
       await _tapVisible(tester, _homeText('Katalog Tanaman'));
       expect(find.byType(CatalogPage).hitTestable(), findsOneWidget);
 
@@ -133,7 +137,7 @@ void main() {
       ),
     );
 
-    final action = _homeText('Cari tanaman');
+    final action = _homeText('Rekomendasi');
     await tester.ensureVisible(action);
     await tester.pump();
     expect(action.hitTestable(), findsOneWidget);

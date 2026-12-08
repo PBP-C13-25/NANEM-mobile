@@ -98,6 +98,7 @@ class _HomeHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = displayName;
     final largeText = MediaQuery.textScalerOf(context).scale(15) >= 24;
+    final actionLabel = name == null ? 'Temukan tanamanmu' : 'Cari Rekomendasi';
     final textTheme = Theme.of(context).textTheme;
     final titleStyle = textTheme.headlineLarge?.copyWith(
       fontWeight: FontWeight.w800,
@@ -135,19 +136,19 @@ class _HomeHero extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              displayName == null
-                  ? 'Temukan tanaman yang cocok dengan lingkunganmu, lalu rawat dengan panduan budidaya.'
-                  : 'Cari tanaman yang sesuai dengan kondisi tempatmu menanam.',
+              name == null
+                  ? 'Cari rekomendasi sesuai kondisi tempatmu, kenali tanaman di katalog, lalu ikuti panduan budidaya.'
+                  : 'Temukan tanaman yang cocok untuk rumahmu.',
               style: textTheme.bodyLarge?.copyWith(color: AppColors.primary),
             ),
             const SizedBox(height: 20),
             AppButton(
-              label: largeText ? 'Cari tanaman' : 'Temukan tanamanmu',
+              label: largeText ? 'Rekomendasi' : actionLabel,
               icon: largeText ? null : AppIcons.sprout,
               size: AppButtonSize.lg,
               onPressed: () => HomeShell.goTo(context, AppTab.recommendation),
             ),
-            if (displayName == null) ...[
+            if (name == null) ...[
               const SizedBox(height: 22),
               const Divider(height: 1),
               const SizedBox(height: 18),
@@ -168,7 +169,10 @@ class _PlaceToPlant extends StatelessWidget {
     return const Row(
       children: [
         Expanded(
-          child: _HeroMilestone(icon: AppIcons.mapPin, label: 'Tempatmu'),
+          child: _HeroMilestone(
+            icon: AppIcons.mapPin,
+            label: 'Kondisi tempatmu',
+          ),
         ),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 2),
@@ -248,13 +252,13 @@ class _HowItWorks extends StatelessWidget {
         const _HomeStep(
           icon: AppIcons.sprout,
           title: 'Dapat tanaman yang cocok',
-          description: 'Lihat tanaman yang sesuai dengan kondisi tempatmu.',
+          description: 'NANEM mencocokkan suhu, kelembapan, dan curah hujan dengan kebutuhan tanaman.',
         ),
         const Divider(height: 16),
         const _HomeStep(
           icon: AppIcons.bookOpen,
           title: 'Kenali dan rawat',
-          description: 'Buka katalog dan ikuti panduan budidaya.',
+          description: 'Masuk untuk membuka katalog dan mengikuti panduan budidaya jika tersedia.',
         ),
       ],
     );
@@ -323,7 +327,7 @@ class _HomeShortcuts extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            'Jelajahi NANEM',
+            'Akses cepat',
             style: Theme.of(context).textTheme.titleLarge
                 ?.copyWith(fontWeight: FontWeight.w700),
           ),
@@ -339,7 +343,7 @@ class _HomeShortcuts extends StatelessWidget {
         _HomeShortcut(
           icon: AppIcons.layoutGrid,
           title: 'Koleksi Tanaman',
-          subtitle: 'Lihat tanaman yang dibagikan pengguna lain.',
+          subtitle: 'Lihat dan bagikan cerita menanam.',
           onTap: () => HomeShell.goTo(context, AppTab.collections),
         ),
         const SizedBox(height: 8),
