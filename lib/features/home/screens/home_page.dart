@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/home_shell.dart';
+import '../../../app/routes.dart';
+import '../../../core/auth/auth_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/widgets.dart';
@@ -11,21 +13,36 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final session = AuthState.instance;
+
     return Scaffold(
       appBar: const NanemAppBar(),
       body: SafeArea(
         top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [_HomeHero(), SizedBox(height: 28), _HowItWorks()],
+        child: ListenableBuilder(
+          listenable: session,
+          builder: (context, _) {
+            final displayName = session.user?.displayName;
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _HomeHero(displayName: displayName),
+                      const SizedBox(height: 28),
+                      if (displayName == null)
+                        const _HowItWorks()
+                      else
+                        const _HomeShortcuts(),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
@@ -33,7 +50,9 @@ class HomePage extends StatelessWidget {
 }
 
 class _HomeHero extends StatelessWidget {
-  const _HomeHero();
+  const _HomeHero({required this.displayName});
+
+  final String? displayName;
 
   @override
   Widget build(BuildContext context) {
@@ -57,22 +76,26 @@ class _HomeHero extends StatelessWidget {
           children: [
             Semantics(
               header: true,
-              child: Text.rich(
-                TextSpan(
-                  text: 'Bingung mau nanam apa? ',
-                  children: [
-                    TextSpan(
-                      text: 'Mulai dari tempatmu.',
-                      style: TextStyle(color: AppColors.primary),
-                    ),
-                  ],
-                ),
-                style: titleStyle,
-              ),
+              child: displayName == null
+                  ? Text.rich(
+                      const TextSpan(
+                        text: 'Bingung mau nanam apa? ',
+                        children: [
+                          TextSpan(
+                            text: 'Mulai dari tempatmu.',
+                            style: TextStyle(color: AppColors.primary),
+                          ),
+                        ],
+                      ),
+                      style: titleStyle,
+                    )
+                  : Text('Halo, ${displayName!}!', style: titleStyle),
             ),
             const SizedBox(height: 12),
             Text(
-              'Temukan tanaman yang cocok dengan lingkunganmu, lalu rawat dengan panduan budidaya.',
+              displayName == null
+                  ? 'Temukan tanaman yang cocok dengan lingkunganmu, lalu rawat dengan panduan budidaya.'
+                  : 'Cari tanaman yang sesuai dengan kondisi tempatmu menanam.',
               style: textTheme.bodyLarge?.copyWith(color: AppColors.primary),
             ),
             const SizedBox(height: 20),
@@ -82,10 +105,12 @@ class _HomeHero extends StatelessWidget {
               size: AppButtonSize.lg,
               onPressed: () => HomeShell.goTo(context, AppTab.recommendation),
             ),
-            const SizedBox(height: 22),
-            const Divider(height: 1),
-            const SizedBox(height: 18),
-            const _PlaceToPlant(),
+            if (displayName == null) ...[
+              const SizedBox(height: 22),
+              const Divider(height: 1),
+              const SizedBox(height: 18),
+              const _PlaceToPlant(),
+            ],
           ],
         ),
       ),
@@ -240,6 +265,95 @@ class _HomeStep extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _HomeShortcuts extends StatelessWidget {
+  const _HomeShortcuts();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            'Jelajahi NANEM',
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+        const SizedBox(height: 12),
+        _HomeShortcut(
+          icon: AppIcons.bookOpen,
+          title: 'Katalog Tanaman',
+          subtitle: 'Kenali tanaman dan buka panduan budidaya.',
+          onTap: () => HomeShell.goTo(context, AppTab.catalog),
+        ),
+        const SizedBox(height: 8),
+        _HomeShortcut(
+          icon: AppIcons.layoutGrid,
+          title: 'Koleksi Tanaman',
+          subtitle: 'Lihat tanaman yang dibagikan pengguna lain.',
+          onTap: () => HomeShell.goTo(context, AppTab.collections),
+        ),
+        const SizedBox(height: 8),
+        _HomeShortcut(
+          icon: AppIcons.history,
+          title: 'Riwayat Rekomendasi',
+          subtitle: 'Buka kembali rekomendasi yang kamu simpan.',
+          onTap: () => Navigator.of(context).pushNamed(Routes.history),
+        ),
+      ],
+    );
+  }
+}
+
+class _HomeShortcut extends StatelessWidget {
+  const _HomeShortcut({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        side: const BorderSide(color: AppColors.border),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        leading: CircleAvatar(
+          radius: 19,
+          foregroundColor: AppColors.primary,
+          backgroundColor: AppColors.hover,
+          child: Icon(icon, size: 19),
+        ),
+        title: Text(
+          title,
+          style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Text(
+          subtitle,
+          style: textTheme.bodySmall?.copyWith(color: AppColors.muted),
+        ),
+        trailing: const Icon(AppIcons.chevronRight, color: AppColors.primary),
+        onTap: onTap,
       ),
     );
   }
