@@ -9,7 +9,7 @@
 ![Django REST Framework](https://img.shields.io/badge/Django%20REST-092E20?style=for-the-badge&logo=django&logoColor=white)
 ![Status](https://img.shields.io/badge/Status-In%20Development-F39C12?style=for-the-badge)
 
-📱 [**Download APK**](#-tautan-penting) &nbsp;|&nbsp; 🌐 [**Web NANEM (PWS)**](https://jihan-nabiilah-nanem.pws.cs.ui.ac.id/) &nbsp;|&nbsp; 🎨 [**Desain Figma**](https://www.figma.com/design/cHfPMtY5z1b3hZdhOH6qLj/Untitled?t=8elytltRLo4KhqEf-1)
+📱 [**Unduh APK**](https://github.com/PBP-C13-25/NANEM-mobile/releases) &nbsp;|&nbsp; 🌐 [**Web NANEM (PWS)**](https://jihan-nabiilah-nanem.pws.cs.ui.ac.id/) &nbsp;|&nbsp; 🎨 [**Desain Figma**](https://www.figma.com/design/cHfPMtY5z1b3hZdhOH6qLj/Untitled?t=8elytltRLo4KhqEf-1)
 
 </div>
 
@@ -235,15 +235,16 @@ sequenceDiagram
 
 ## 🚀 Deployment
 
-- APK dirilis sebagai **GitHub Release** di repositori ini dan dibangun melalui **Bitrise**.
+- Setelah rilis terbit, buka [GitHub Releases](https://github.com/PBP-C13-25/NANEM-mobile/releases) dan unduh `app-release.apk` dari bagian **Assets** pada rilis terbaru.
+- GitHub Actions membangun APK yang terhubung ke PWS. Tag `v*` seperti `v1.0.0` memicu workflow untuk menerbitkan APK di GitHub Releases.
+- Tautan Bitrise dicantumkan setelah artefak rilisnya tersedia.
 - Aplikasi menggunakan **logo NANEM** milik kelompok sebagai ikon aplikasi.
-- Tautan APK akan ditambahkan setelah Checkpoint 1.
 
 ---
 
 ## ⚙️ Menjalankan Secara Lokal
 
-> Pastikan [Flutter SDK](https://docs.flutter.dev/get-started/install) sudah terpasang dan `flutter doctor` tidak menunjukkan error.
+> Gunakan [Flutter SDK](https://docs.flutter.dev/get-started/install) 3.50.1 agar sama dengan versi CI. Cek kesiapan Android SDK dan emulator dengan `flutter doctor`.
 
 ```bash
 # 1. Clone repository
@@ -253,14 +254,17 @@ cd NANEM-mobile
 # 2. Install dependencies
 flutter pub get
 
-# 3. Jalankan aplikasi di emulator atau perangkat
+# 3. Generate model JSON
+dart run build_runner build
+
+# 4. Jalankan aplikasi di emulator atau perangkat
 flutter run
 
-# 4. Build APK
+# 5. Build APK
 flutter build apk --release
 ```
 
-Secara default aplikasi terhubung ke server PWS. Untuk development dengan server Django lokal, ganti base URL API ke alamat server lokal (misalnya `http://10.0.2.2:8000` untuk emulator Android).
+Secara default aplikasi terhubung ke server PWS. Untuk menguji Django lokal dari emulator Android, jalankan `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000`. Untuk menguji UI memakai data mock, jalankan `flutter run --dart-define=USE_MOCK=true`.
 
 ---
 
@@ -276,8 +280,8 @@ Keputusan akhir mengenai alur dan fitur tetap ditentukan oleh tim. Seluruh kode 
 
 |                        | Tautan                                                                                          |
 | ---------------------- | ----------------------------------------------------------------------------------------------- |
-| 📱 **APK (Release)**   | _Menyusul setelah Checkpoint 1_                                                                 |
-| 🛠️ **Bitrise**         | _Menyusul_                                                                                      |
+| 📱 **APK (Release)**   | [GitHub Releases](https://github.com/PBP-C13-25/NANEM-mobile/releases)                         |
+| 🛠️ **Bitrise**         | _Tautan menunggu artefak rilis_                                                                  |
 | 🌐 **Web NANEM (PWS)** | https://jihan-nabiilah-nanem.pws.cs.ui.ac.id/                                                   |
 | 💻 **Repositori Web**  | [Repositori Django PTS](https://github.com/PBP-C13-25/NANEM)                                    |
 | 🎨 **Figma**           | [Buka Figma](https://www.figma.com/design/cHfPMtY5z1b3hZdhOH6qLj/Untitled?t=8elytltRLo4KhqEf-1) |
