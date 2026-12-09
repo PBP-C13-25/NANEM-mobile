@@ -224,7 +224,7 @@ class _HistoryDetailPageState extends State<HistoryDetailPage> {
   Widget build(BuildContext context) {
     final item = _item;
     return Scaffold(
-      appBar: const NanemAppBar(showClose: false),
+      appBar: NanemAppBar(showClose: item == null),
       body: item == null ? _buildPlaceholder() : _buildContent(item),
     );
   }
