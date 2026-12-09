@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ikon NANEM. Nama disamakan dengan `components/icon.html` di web
 /// (ikon Lucide), tapi isinya memakai Material Icons bawaan Flutter.
@@ -48,6 +48,7 @@ class AppIcons {
   static const IconData arrowLeft = Icons.arrow_back;
   static const IconData chevronRight = Icons.chevron_right;
   static const IconData chevronDown = Icons.expand_more;
+  static const IconData chevronUp = Icons.expand_less;
 
   // Lain-lain
   static const IconData leaf = Icons.eco; // Logo

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Warna NANEM, disamakan dengan variabel CSS di base.css versi web.
 class AppColors {
@@ -12,7 +12,9 @@ class AppColors {
   // Teks
   static const Color text = Color(0xFF1A1A1A); // --color-text
   static const Color textHover = Color(0xFF333333); // .btn--dark:hover
-  static const Color ghost = Color(0x594C2E05); // --color-ghost: rgb(76 46 5 / 0.35)
+  static const Color ghost = Color(
+    0x594C2E05,
+  ); // --color-ghost: rgb(76 46 5 / 0.35)
   static const Color muted = Color(0xFF6B6C72); // --color-muted
 
   // Brand

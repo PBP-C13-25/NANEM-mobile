@@ -1,0 +1,148 @@
+# ==============================================================================
+#  CI/CD NANEM Mobile (GitHub Actions)
+#  Disesuaikan dari template CI/CD Flutter mata kuliah.
+#
+#  Alur:
+#    1. check      → generate model JSON, cek format, analisis, dan test
+#    2. build_apk  → build APK release, unggah sebagai artefak (kalau check lolos)
+#    3. release    → khusus tag v* (mis. v1.0.0): APK dipasang di GitHub Releases
+#
+#  Yang perlu disesuaikan ditandai dengan  # ← SESUAIKAN
+# ==============================================================================
+
+name: CI
+
+on:
+  push:
+    branches: [main, dev] # ← SESUAIKAN kalau nama branch tim berbeda
+    tags: ["v*"] # push tag v1.0.0 → APK otomatis jadi GitHub Release
+  pull_request: # setiap Pull Request (dicek sebelum di-merge)
+  workflow_dispatch: # tombol "Run workflow" manual di tab Actions
+
+# Push baru ke branch yang sama membatalkan run lama yang belum selesai.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Samakan dengan versi Flutter di laptop tim (cek: flutter --version), mis. "3.47.1".
+  # Penting: versi berbeda bisa membuat hasil `dart format` berbeda → CI gagal.
+  # Kosong = versi terbaru di channel stable.
+  FLUTTER_VERSION: "3.50.1"
+
+jobs:
+  # ----------------------------------------------------------------------------
+  # JOB 1: Gerbang mutu kode
+  # Ditulis manual (Lampiran A tutorial), bukan very_good_workflows, supaya
+  # analisis bisa memakai --no-fatal-infos: info "material.dart deprecated"
+  # dari Flutter 3.47+ tidak menggagalkan CI, tapi error & warning tetap gagal.
+  # ----------------------------------------------------------------------------
+  check:
+    name: Format, analisis & test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Pasang Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Versi Flutter
+        run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Format dicek SEBELUM generate, supaya file *.g.dart (buatan mesin) tidak ikut dicek.
+      - name: Cek format
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      # Model memakai json_serializable: file *.g.dart dibuat di sini (tidak di-commit).
+      - name: Generate JSON models
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Analisis
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: flutter test --coverage --dart-define=USE_MOCK=true
+
+  # ----------------------------------------------------------------------------
+  # JOB 2: Build APK release
+  # ----------------------------------------------------------------------------
+  build_apk:
+    name: Build APK
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Pasang Java 17 (untuk Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Pasang Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Model memakai json_serializable: file *.g.dart dibuat di sini (tidak di-commit).
+      - name: Generate JSON models
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      # Repository variables (Settings → Secrets and variables → Actions → Variables):
+      #   API_BASE_URL : alamat server TANPA /api dan tanpa / di akhir.
+      #                  Kosong → server PWS NANEM.
+      #   USE_MOCK     : "true" selama API belum jalan di PWS (APK pakai data tiruan).
+      #                  Kosong → "false" (pakai server sungguhan).
+      - name: Build release APK
+        run: >
+          flutter build apk --release
+          --dart-define=API_BASE_URL=${{ vars.API_BASE_URL || 'https://jihan-nabiilah-nanem.pws.cs.ui.ac.id' }}
+          --dart-define=USE_MOCK=${{ vars.USE_MOCK || 'false' }}
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nanem-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  # ----------------------------------------------------------------------------
+  # JOB 3: GitHub Release (hanya saat push tag v*, mis. v1.0.0)
+  # Memenuhi syarat "unggah APK sebagai Release di repositori GitHub kelompok".
+  # ----------------------------------------------------------------------------
+  release:
+    name: GitHub Release
+    needs: build_apk
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Ambil APK dari job build_apk
+        uses: actions/download-artifact@v4
+        with:
+          name: nanem-apk
+          path: dist
+
+      - name: Buat GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.apk
+          generate_release_notes: true

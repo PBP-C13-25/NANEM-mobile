@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
@@ -25,6 +25,8 @@ class AppTextField extends StatefulWidget {
     this.initialValue,
     this.hint,
     this.helperText,
+    this.helperItems,
+    this.errorText,
     this.validator,
     this.onChanged,
     this.onFieldSubmitted,
@@ -39,6 +41,7 @@ class AppTextField extends StatefulWidget {
     this.isPassword = false,
     this.autofocus = false,
     this.enabled = true,
+    this.showCounter = false,
   });
 
   final String label;
@@ -50,6 +53,17 @@ class AppTextField extends StatefulWidget {
 
   /// Teks bantuan kecil di bawah kolom (.field-hint).
   final String? helperText;
+
+  /// Bantuan berpoin di bawah kolom, seperti help_text password Django di web
+  /// (`<ul>` di dalam .field-hint). Tetap tampil walaupun ada error.
+  final List<String>? helperItems;
+
+  /// Error dari server untuk kolom ini (mis. `error.fieldError('username')`).
+  /// Tampil merah di bawah kolom, sama seperti error dari [validator].
+  final String? errorText;
+
+  /// Tampilkan penghitung "0/100" di bawah kolom. Default mati, seperti web.
+  final bool showCounter;
 
   final FormFieldValidator<String>? validator;
   final ValueChanged<String>? onChanged;
@@ -107,6 +121,7 @@ class _AppTextFieldState extends State<AppTextField> {
           inputFormatters: widget.inputFormatters,
           autofillHints: widget.autofillHints,
           maxLength: widget.maxLength,
+          buildCounter: widget.showCounter ? null : _hideCounter,
           maxLines: widget.isPassword ? 1 : widget.maxLines,
           minLines: widget.maxLines > 1 ? widget.maxLines : null,
           obscureText: widget.isPassword && _obscure,
@@ -116,15 +131,18 @@ class _AppTextFieldState extends State<AppTextField> {
           decoration: InputDecoration(
             hintText: widget.hint,
             helperText: widget.helperText,
+            errorText: widget.errorText,
             helperMaxLines: 3,
-            errorMaxLines: 3,
+            errorMaxLines: 8,
             suffixText: widget.suffixText,
             prefixIcon: widget.prefixIcon == null
                 ? null
                 : Icon(widget.prefixIcon, size: 20, color: AppColors.muted),
             suffixIcon: widget.isPassword
                 ? IconButton(
-                    tooltip: _obscure ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi',
+                    tooltip: _obscure
+                        ? 'Tampilkan kata sandi'
+                        : 'Sembunyikan kata sandi',
                     icon: Icon(
                       _obscure ? AppIcons.visibility : AppIcons.visibilityOff,
                       size: 20,
@@ -135,7 +153,48 @@ class _AppTextFieldState extends State<AppTextField> {
                 : null,
           ),
         ),
+        if (widget.helperItems case final items? when items.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8, left: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [for (final item in items) _HelperBullet(item)],
+            ),
+          ),
       ],
+    );
+  }
+}
+
+Widget? _hideCounter(
+  BuildContext context, {
+  required int currentLength,
+  required bool isFocused,
+  required int? maxLength,
+}) => null;
+
+class _HelperBullet extends StatelessWidget {
+  const _HelperBullet(this.text);
+
+  final String text;
+
+  static const _style = TextStyle(
+    fontSize: 13,
+    height: 1.45,
+    color: AppColors.muted,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('•  ', style: _style),
+          Expanded(child: Text(text, style: _style)),
+        ],
+      ),
     );
   }
 }

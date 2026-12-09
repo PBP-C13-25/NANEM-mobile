@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
-import '../theme/app_icons.dart';
 
 /// Logo + tulisan "Nanem" (.navbar__brand). Pakai di AppBar, login, dll.
 ///
@@ -19,14 +18,11 @@ class BrandLogo extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
+        Image.asset(
+          'assets/brand/nanem-mark.png',
           width: size,
           height: size,
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(size * 0.29),
-          ),
-          child: Icon(AppIcons.leaf, size: size * 0.53, color: Colors.white),
+          excludeFromSemantics: true,
         ),
         if (showText) ...[
           const SizedBox(width: 10),
@@ -51,7 +47,12 @@ class BrandLogo extends StatelessWidget {
 /// const DisplayTitle(title: 'Temukan tanaman', ghost: 'yang cocok')
 /// ```
 class DisplayTitle extends StatelessWidget {
-  const DisplayTitle({super.key, required this.title, this.ghost, this.fontSize = 32});
+  const DisplayTitle({
+    super.key,
+    required this.title,
+    this.ghost,
+    this.fontSize = 32,
+  });
 
   final String title;
 
@@ -91,7 +92,12 @@ class DisplayTitle extends StatelessWidget {
 /// AppAvatar(name: user.username, photoUrl: profile.photoUrl)
 /// ```
 class AppAvatar extends StatelessWidget {
-  const AppAvatar({super.key, required this.name, this.photoUrl, this.size = 40});
+  const AppAvatar({
+    super.key,
+    required this.name,
+    this.photoUrl,
+    this.size = 40,
+  });
 
   final String name;
   final String? photoUrl;
@@ -100,13 +106,18 @@ class AppAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final trimmed = name.trim();
-    final initial = trimmed.isEmpty ? '?' : trimmed.substring(0, 1).toUpperCase();
+    final initial = trimmed.isEmpty
+        ? '?'
+        : trimmed.substring(0, 1).toUpperCase();
 
     final fallback = Container(
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+      decoration: const BoxDecoration(
+        color: AppColors.primary,
+        shape: BoxShape.circle,
+      ),
       child: Text(
         initial,
         style: TextStyle(

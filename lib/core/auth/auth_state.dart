@@ -1,21 +1,10 @@
 import 'package:flutter/foundation.dart';
 
-/// Data user yang sedang login (dari GET /api/auth/me/).
-class AppUser {
-  const AppUser({required this.id, required this.username, this.isStaff = false});
+import '../../app/app_services.dart';
+import '../api/api_exception.dart';
+import 'app_user.dart';
 
-  final int id;
-  final String username;
-
-  /// `is_staff` di Django: true = admin.
-  final bool isStaff;
-
-  factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
-        id: json['id'] as int,
-        username: json['username'] as String,
-        isStaff: json['is_staff'] == true,
-      );
-}
+export 'app_user.dart';
 
 /// Status login yang dipakai SEMUA modul — PIC: Jihan.
 ///
@@ -27,8 +16,6 @@ class AppUser {
 ///     listenable: AuthState.instance,
 ///     builder: (context, _) => ...,
 ///   )
-///
-/// PLACEHOLDER: login() belum memanggil API, user langsung dibuat di sini.
 class AuthState extends ChangeNotifier {
   AuthState._();
 
@@ -40,25 +27,89 @@ class AuthState extends ChangeNotifier {
   bool get isLoggedIn => _user != null;
   bool get isStaff => _user?.isStaff ?? false;
 
-  /// Dipanggil Splash saat app dibuka.
-  /// TODO (Jihan): GET /api/auth/me/ pakai cookie yang tersimpan.
-  Future<void> restoreSession() async {}
-
-  /// TODO (Jihan): POST /api/auth/login/, simpan cookie sessionid.
-  Future<void> login(String username, String password) async {
-    _user = AppUser(id: 1, username: username, isStaff: username == 'admin');
+  /// Dipanggil Splash saat aplikasi dibuka: GET /api/auth/me/.
+  Future<void> restoreSession() async {
+    AppServices.client.onUnauthorized = handleUnauthorized;
+    await AppServices.client.loadToken();
+    try {
+      _user = await AppServices.auth.me();
+    } on ApiException {
+      _user = null;
+    }
     notifyListeners();
   }
 
-  /// TODO (Jihan): POST /api/auth/logout/, hapus cookie.
-  /// Dipakai juga setelah hapus akun (modul Profil).
+  /// POST /api/auth/login/. Gagal → [ApiException] (400 / 429).
+  Future<void> login(String username, String password) async {
+    _user = await AppServices.auth.login(
+      username: username,
+      password: password,
+    );
+    notifyListeners();
+  }
+
+  /// POST /api/auth/register/. Berhasil = langsung login.
+  Future<void> register({
+    required String firstName,
+    required String username,
+    required String password1,
+    required String password2,
+  }) async {
+    _user = await AppServices.auth.register(
+      firstName: firstName,
+      username: username,
+      password1: password1,
+      password2: password2,
+    );
+    notifyListeners();
+  }
+
+  /// Sinkronkan identitas sesi dari respons simpan profil yang berhasil.
+  void updateProfileIdentity({
+    required int userId,
+    required String username,
+    required String firstName,
+  }) {
+    final current = _user;
+    if (current == null || current.id != userId) return;
+    if (current.username == username && current.firstName == firstName) return;
+
+    _user = AppUser(
+      id: current.id,
+      username: username,
+      firstName: firstName,
+      isStaff: current.isStaff,
+    );
+    notifyListeners();
+  }
+
+  /// POST /api/auth/password/. Server memberi token baru (yang lama langsung
+  /// mati), dan service menyimpannya, jadi user tetap masuk.
+  Future<String> changePassword({
+    required String oldPassword,
+    required String newPassword1,
+    required String newPassword2,
+  }) => AppServices.auth.changePassword(
+    oldPassword: oldPassword,
+    newPassword1: newPassword1,
+    newPassword2: newPassword2,
+  );
+
+  /// POST /api/auth/logout/ lalu hapus token. Dipakai juga setelah hapus akun.
   Future<void> logout() async {
+    try {
+      await AppServices.auth.logout();
+    } on ApiException {
+      // Tetap keluar di HP walaupun server gagal dihubungi.
+    }
+    await AppServices.client.clearToken();
     _user = null;
     notifyListeners();
   }
 
-  /// Dipanggil api_client saat server membalas 401 (sesi habis).
+  /// Server menjawab 401 (token tidak berlaku): hapus token lokal → ke Login.
   void handleUnauthorized() {
+    AppServices.client.clearToken();
     if (_user == null) return;
     _user = null;
     notifyListeners();
