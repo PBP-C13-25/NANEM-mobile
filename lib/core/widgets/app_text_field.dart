@@ -41,6 +41,7 @@ class AppTextField extends StatefulWidget {
     this.isPassword = false,
     this.autofocus = false,
     this.enabled = true,
+    this.showCounter = false,
   });
 
   final String label;
@@ -60,6 +61,9 @@ class AppTextField extends StatefulWidget {
   /// Error dari server untuk kolom ini (mis. `error.fieldError('username')`).
   /// Tampil merah di bawah kolom, sama seperti error dari [validator].
   final String? errorText;
+
+  /// Tampilkan penghitung "0/100" di bawah kolom. Default mati, seperti web.
+  final bool showCounter;
 
   final FormFieldValidator<String>? validator;
   final ValueChanged<String>? onChanged;
@@ -117,6 +121,7 @@ class _AppTextFieldState extends State<AppTextField> {
           inputFormatters: widget.inputFormatters,
           autofillHints: widget.autofillHints,
           maxLength: widget.maxLength,
+          buildCounter: widget.showCounter ? null : _hideCounter,
           maxLines: widget.isPassword ? 1 : widget.maxLines,
           minLines: widget.maxLines > 1 ? widget.maxLines : null,
           obscureText: widget.isPassword && _obscure,
@@ -160,6 +165,13 @@ class _AppTextFieldState extends State<AppTextField> {
     );
   }
 }
+
+Widget? _hideCounter(
+  BuildContext context, {
+  required int currentLength,
+  required bool isFocused,
+  required int? maxLength,
+}) => null;
 
 class _HelperBullet extends StatelessWidget {
   const _HelperBullet(this.text);

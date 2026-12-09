@@ -16,6 +16,9 @@ class NanemApp extends StatelessWidget {
       title: 'NANEM',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        overscroll: false,
+      ),
       initialRoute: Routes.splash,
       onGenerateRoute: Routes.onGenerateRoute,
       // Di Chrome, tombol refresh membuka ulang alamat terakhir (mis.

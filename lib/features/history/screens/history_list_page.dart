@@ -29,7 +29,10 @@ class _HistoryListPageState extends State<HistoryListPage> {
   List<HistorySummary>? _items;
   ApiException? _error;
   String _query = '';
-  bool _loading = false;
+
+  /// Apakah pengguna punya riwayat sama sekali. Dipakai untuk menampilkan
+  /// kolom cari, supaya kolom tidak hilang-muncul saat hasil cari kosong.
+  bool _hasHistory = false;
 
   /// Menandai request terbaru, supaya hasil pencarian lama yang telat datang diabaikan.
   int _requestId = 0;
@@ -52,24 +55,35 @@ class _HistoryListPageState extends State<HistoryListPage> {
     _load();
   }
 
+  /// Kunci untuk animasi: berganti hanya saat jenis tampilan berubah
+  /// (memuat, error, kosong, tidak ditemukan, daftar), bukan setiap ketikan.
+  String get _bodyState {
+    final items = _items;
+    if (items == null) return _error == null ? 'loading' : 'error';
+    if (items.isEmpty) return _query.isEmpty ? 'empty' : 'not-found';
+    return 'list';
+  }
+
   void _newRecommendation() => HomeShell.goTo(context, AppTab.recommendation);
 
   Future<void> _load() async {
     final requestId = ++_requestId;
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    setState(() => _error = null);
     try {
       final items = await AppServices.history.list(query: _query);
       if (!mounted || requestId != _requestId) return;
-      setState(() => _items = items);
+      setState(() {
+        _items = items;
+        if (_query.isEmpty) {
+          _hasHistory = items.isNotEmpty;
+        } else if (items.isNotEmpty) {
+          _hasHistory = true;
+        }
+      });
     } on ApiException catch (error) {
       if (!mounted || requestId != _requestId) return;
       setState(() => _error = error);
       if (error.isUnauthorized) showApiError(context, error);
-    } finally {
-      if (mounted && requestId == _requestId) setState(() => _loading = false);
     }
   }
 
@@ -139,7 +153,7 @@ class _HistoryListPageState extends State<HistoryListPage> {
   Widget build(BuildContext context) {
     final items = _items;
     final count = items?.length;
-    final hasAny = (count ?? 0) > 0 || _query.isNotEmpty;
+    final hasAny = _hasHistory || _query.isNotEmpty;
     final String? subtitle;
     if (_query.isNotEmpty && count != null) {
       subtitle = '$count lahan cocok dengan "$_query"';
@@ -214,17 +228,17 @@ class _HistoryListPageState extends State<HistoryListPage> {
               ],
             ),
           ),
-          SizedBox(
-            height: 2,
-            child: _loading && items != null
-                ? const LinearProgressIndicator()
-                : null,
-          ),
           Expanded(
             child: RefreshIndicator(
               color: AppColors.primary,
               onRefresh: _load,
-              child: _buildBody(),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: KeyedSubtree(
+                  key: ValueKey(_bodyState),
+                  child: _buildBody(),
+                ),
+              ),
             ),
           ),
         ],

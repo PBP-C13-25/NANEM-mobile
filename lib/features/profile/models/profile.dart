@@ -3,10 +3,19 @@ import '../../../core/config.dart';
 String resolveProfilePhotoUrl(String rawUrl) {
   final trimmed = rawUrl.trim();
   if (trimmed.isEmpty) return '';
+  if (trimmed.startsWith('data:image/')) return trimmed;
 
-  if (trimmed.startsWith('http://') ||
-      trimmed.startsWith('https://') ||
-      trimmed.startsWith('data:image/')) {
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    // Android memblokir http; naikkan ke https kalau host-nya server kita.
+    final uri = Uri.tryParse(trimmed);
+    final base = Uri.tryParse(Config.baseUrl);
+    if (uri != null &&
+        base != null &&
+        uri.scheme == 'http' &&
+        base.scheme == 'https' &&
+        uri.host == base.host) {
+      return uri.replace(scheme: 'https').toString();
+    }
     return trimmed;
   }
 
