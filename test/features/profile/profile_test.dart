@@ -6,16 +6,20 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nanem_mobile/app/app_services.dart';
+import 'package:nanem_mobile/app/routes.dart';
 import 'package:nanem_mobile/core/api/api_client.dart';
 import 'package:nanem_mobile/core/api/api_exception.dart';
 import 'package:nanem_mobile/core/auth/auth_state.dart';
 import 'package:nanem_mobile/core/config.dart';
 import 'package:nanem_mobile/core/mock/mock_session.dart';
 import 'package:nanem_mobile/core/theme/app_theme.dart';
+import 'package:nanem_mobile/features/collection/screens/collection_detail_page.dart';
 import 'package:nanem_mobile/features/profile/models/profile.dart';
 import 'package:nanem_mobile/features/profile/screens/edit_profile_page.dart';
+import 'package:nanem_mobile/features/profile/screens/profile_page.dart';
 import 'package:nanem_mobile/features/profile/service/mock_profile_service.dart';
 import 'package:nanem_mobile/features/profile/service/profile_service.dart';
+import 'package:nanem_mobile/features/profile/widgets/profile_collections.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 http.Response _json(Object body, int status) => http.Response(
@@ -296,6 +300,49 @@ void main() {
       final saved = await tester.runAsync(AppServices.profile.getMyProfile);
       expect(saved?.firstName, 'Nama Depan');
       expect(saved?.name, 'Nama Profil');
+    },
+    skip: !Config.useMock,
+  );
+
+  testWidgets(
+    'Profil Saya menampilkan koleksi sekali dan kartunya membuka detail',
+    (tester) async {
+      final auth = AuthState.instance;
+      MockSession.user = const AppUser(
+        id: 1,
+        username: 'jihan',
+        firstName: 'Jihan',
+      );
+      addTearDown(auth.logout);
+      await tester.runAsync(auth.restoreSession);
+
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 1900);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: const ProfilePage(),
+          onGenerateRoute: Routes.onGenerateRoute,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 550));
+      await tester.pump(const Duration(milliseconds: 550));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProfileCollections), findsOneWidget);
+
+      final card = find.text('Monstera Deliciosa Kesayangan');
+      await tester.ensureVisible(card);
+      await tester.tap(card);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 550));
+      await tester.pumpAndSettle();
+
+      final detail = find.byType(CollectionDetailPage);
+      expect(detail, findsOneWidget);
+      expect(tester.widget<CollectionDetailPage>(detail).postId, 1);
     },
     skip: !Config.useMock,
   );
