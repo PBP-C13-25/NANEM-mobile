@@ -13,6 +13,7 @@ import 'package:nanem_mobile/core/api/api_client.dart';
 import 'package:nanem_mobile/core/api/api_exception.dart';
 import 'package:nanem_mobile/core/auth/auth_state.dart';
 import 'package:nanem_mobile/core/config.dart';
+import 'package:nanem_mobile/core/mock/mock_session.dart';
 import 'package:nanem_mobile/features/auth/service/auth_service.dart';
 import 'package:nanem_mobile/features/collection/models/plant_collection.dart';
 import 'package:nanem_mobile/features/collection/screens/collection_detail_page.dart';
@@ -21,6 +22,7 @@ import 'package:nanem_mobile/features/collection/screens/collection_form_page.da
 import 'package:nanem_mobile/features/collection/service/collection_api_service.dart';
 import 'package:nanem_mobile/features/collection/service/mock_collection_service.dart';
 import 'package:nanem_mobile/features/collection/widgets/collection_card.dart';
+import 'package:nanem_mobile/features/profile/widgets/user_search_results.dart';
 
 /// Fake ImagePickerPlatform untuk menyimulasikan pemilihan foto dari galeri
 class FakeImagePickerPlatform extends Fake
@@ -556,6 +558,36 @@ void main() {
   // 4. WIDGET TESTS: CollectionFeedPage
   // ===========================================================================
   group('CollectionFeedPage', () {
+    testWidgets(
+      'aksi Search langsung mencari pengguna dan ketikan tetap memakai jeda',
+      (tester) async {
+        MockSession.user = AuthState.instance.user;
+        addTearDown(() => MockSession.user = null);
+        _setMobileViewport(tester);
+        await tester.pumpWidget(_wrapWithApp(const CollectionFeedPage()));
+        await tester.pumpAndSettle();
+
+        final search = find.byType(TextField);
+        final results = find.byType(UserSearchResults);
+        await tester.enterText(search, 'admin');
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await tester.pump();
+        expect(results, findsOneWidget);
+        expect(tester.widget<UserSearchResults>(results).query, 'admin');
+        await tester.pumpAndSettle();
+        expect(find.widgetWithText(ListTile, 'admin'), findsOneWidget);
+
+        await tester.enterText(search, 'hafidz');
+        await tester.pump(const Duration(milliseconds: 349));
+        expect(tester.widget<UserSearchResults>(results).query, 'admin');
+        await tester.pump(const Duration(milliseconds: 1));
+        expect(tester.widget<UserSearchResults>(results).query, 'hafidz');
+        await tester.pumpAndSettle();
+        expect(find.widgetWithText(ListTile, 'hafidz'), findsOneWidget);
+      },
+      skip: !Config.useMock,
+    );
+
     testWidgets('menampilkan EmptyState ketika daftar postingan kosong', (
       tester,
     ) async {
