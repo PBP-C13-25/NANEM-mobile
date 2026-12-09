@@ -285,4 +285,4 @@ Keputusan akhir mengenai alur dan fitur tetap ditentukan oleh tim. Seluruh kode 
 | 🌐 **Web NANEM (PWS)** | https://jihan-nabiilah-nanem.pws.cs.ui.ac.id/                                                   |
 | 💻 **Repositori Web**  | [Repositori Django PTS](https://github.com/PBP-C13-25/NANEM)                                    |
 | 🎨 **Figma**           | [Buka Figma](https://www.figma.com/design/cHfPMtY5z1b3hZdhOH6qLj/Untitled?t=8elytltRLo4KhqEf-1) |
-| 🎬 **Video Promosi**   | [Tonton video NANEM di YouTube](https://youtu.be/ioVpDckHEqg) |
+| 🎬 **Video Promosi**   | [Tonton video NANEM di YouTube](https://youtu.be/W60vR6FZoH8) |
