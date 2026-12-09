@@ -268,6 +268,7 @@ class _CollectionFeedPageState extends State<CollectionFeedPage>
                         hintText: 'Cari pengguna berdasarkan username...',
                         debounce: const Duration(milliseconds: 350),
                         onChanged: _onSearchChanged,
+                        onSubmitted: _onSearchChanged,
                       ),
                     ),
                   ],

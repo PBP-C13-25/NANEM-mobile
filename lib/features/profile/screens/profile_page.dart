@@ -176,14 +176,6 @@ class _ProfilePageState extends State<ProfilePage> {
                 isOwner: true,
                 onChanged: _loadProfile,
               ),
-            const SizedBox(height: 24),
-            const ProfileSectionTitle('Koleksi Tanaman'),
-            if (_profile != null)
-              ProfileCollections(
-                collectionIds: [for (final c in collections) c.id],
-                isOwner: true,
-                onChanged: _loadProfile,
-              ),
           ],
         ),
       ),
