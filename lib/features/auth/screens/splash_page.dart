@@ -22,7 +22,9 @@ class _SplashPageState extends State<SplashPage>
   static const _expandedLogoSize = 168.0;
   static const _lockupLogoSize = 64.0;
   static const _lockupGap = 14.0;
-  static const _dockStart = 0.66;
+  static const _zoomEnd = 0.15;
+  static const _dockEnd = 0.30;
+  static const _wordmarkEnd = 0.41;
   static const _wordmarkStyle = TextStyle(
     color: AppColors.text,
     fontSize: 36,
@@ -108,23 +110,23 @@ class _SplashPageState extends State<SplashPage>
                   builder: (context, wordmark) {
                     final progress = _entrance.value;
                     final reveal = const Interval(
-                      0.02,
-                      _dockStart,
+                      0,
+                      _zoomEnd,
                     ).transform(progress);
                     final zoom = const Interval(
-                      0.04,
-                      0.25,
+                      0,
+                      _zoomEnd,
                       curve: Curves.easeOutQuart,
                     ).transform(progress);
-                    // Garis dan tunas selesai tepat saat logo mulai mengecil.
                     final dock = const Interval(
-                      _dockStart,
-                      0.82,
+                      _zoomEnd,
+                      _dockEnd,
                       curve: Curves.easeInOutCubic,
                     ).transform(progress);
+                    // Sisa waktu intro menahan logo dan wordmark yang sudah utuh.
                     final wordmarkOpacity = const Interval(
-                      0.82,
-                      0.95,
+                      _dockEnd,
+                      _wordmarkEnd,
                       curve: Curves.easeOutCubic,
                     ).transform(progress);
                     final logoSize =

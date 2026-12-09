@@ -44,48 +44,58 @@ Future<_SessionService> _openSplash(
 }
 
 void main() {
-  testWidgets('logo besar terus tergambar sebelum membentuk lockup', (
-    tester,
-  ) async {
-    final service = await _openSplash(tester);
-    service.restoredUser.complete(null);
-    final logo = find.byType(SplashLogo);
-    final wordmark = find.text('Nanem');
-    final fade = find.ancestor(of: wordmark, matching: find.byType(Opacity));
-    final initialCenter = tester.getCenter(logo);
-    expect(tester.getSize(logo).width, 90);
+  testWidgets(
+    'garis logo cepat tergambar dan jeda terjadi setelah lockup lengkap',
+    (tester) async {
+      final service = await _openSplash(tester);
+      service.restoredUser.complete(null);
+      final logo = find.byType(SplashLogo);
+      final wordmark = find.text('Nanem');
+      final fade = find.ancestor(of: wordmark, matching: find.byType(Opacity));
+      final initialCenter = tester.getCenter(logo);
+      expect(tester.getSize(logo).width, 90);
+      expect(tester.widget<SplashLogo>(logo).progress, 0);
 
-    await tester.pump(const Duration(milliseconds: 1150));
-    expect(find.byType(SplashPage), findsOneWidget);
-    expect(tester.getSize(logo).width, 168);
-    expect(tester.getCenter(logo), initialCenter);
-    final revealAtFullSize = tester.widget<SplashLogo>(logo).progress;
-    expect(tester.widget<Opacity>(fade).opacity, 0);
-    expect(find.text('Beranda tes'), findsNothing);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+      await tester.pump(const Duration(milliseconds: 210));
+      expect(tester.getSize(logo).width, greaterThan(90));
+      expect(tester.widget<SplashLogo>(logo).progress, closeTo(1 / 3, 0.01));
 
-    await tester.pump(const Duration(milliseconds: 1500));
-    expect(tester.getSize(logo).width, 168);
-    expect(tester.getCenter(logo), initialCenter);
-    final revealBeforeDock = tester.widget<SplashLogo>(logo).progress;
-    expect(revealBeforeDock, greaterThan(revealAtFullSize));
-    expect(revealBeforeDock, lessThan(1));
-    expect(tester.widget<Opacity>(fade).opacity, 0);
+      await tester.pump(const Duration(milliseconds: 420));
+      expect(find.byType(SplashPage), findsOneWidget);
+      expect(tester.getSize(logo).width, 168);
+      expect(tester.getCenter(logo), initialCenter);
+      expect(tester.widget<SplashLogo>(logo).progress, 1);
+      expect(tester.widget<Opacity>(fade).opacity, 0);
+      expect(find.text('Beranda tes'), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
 
-    await tester.pump(const Duration(milliseconds: 1350));
-    expect(tester.getSize(logo).width, 64);
-    expect(tester.widget<SplashLogo>(logo).progress, 1);
-    expect(tester.getCenter(logo).dx, lessThan(initialCenter.dx));
-    expect(tester.getRect(logo).right, lessThan(tester.getRect(wordmark).left));
-    expect(tester.widget<Opacity>(fade).opacity, 1);
-    expect(tester.widget<Text>(wordmark).style?.fontWeight, FontWeight.w800);
-    expect(find.text('Beranda tes'), findsNothing);
+      await tester.pump(const Duration(milliseconds: 270));
+      expect(tester.getSize(logo).width, lessThan(168));
+      expect(tester.getCenter(logo).dx, lessThan(initialCenter.dx));
+      expect(tester.widget<Opacity>(fade).opacity, 0);
 
-    await tester.pump(const Duration(milliseconds: 250));
-    await tester.pumpAndSettle();
-    expect(find.text('Beranda tes'), findsOneWidget);
-    expect(find.byType(SplashPage), findsNothing);
-  });
+      await tester.pump(const Duration(milliseconds: 900));
+      expect(tester.getSize(logo).width, 64);
+      expect(tester.getCenter(logo).dx, lessThan(initialCenter.dx));
+      expect(
+        tester.getRect(logo).right,
+        lessThan(tester.getRect(wordmark).left),
+      );
+      expect(tester.widget<Opacity>(fade).opacity, 1);
+      expect(tester.widget<Text>(wordmark).style?.fontWeight, FontWeight.w800);
+      expect(find.text('Beranda tes'), findsNothing);
+
+      await tester.pump(const Duration(milliseconds: 2200));
+      expect(tester.getSize(logo).width, 64);
+      expect(tester.widget<Opacity>(fade).opacity, 1);
+      expect(find.text('Beranda tes'), findsNothing);
+
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pumpAndSettle();
+      expect(find.text('Beranda tes'), findsOneWidget);
+      expect(find.byType(SplashPage), findsNothing);
+    },
+  );
 
   testWidgets('menunggu pemulihan sesi tanpa menampilkan spinner', (
     tester,
