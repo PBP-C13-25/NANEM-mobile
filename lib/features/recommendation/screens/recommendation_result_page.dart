@@ -79,7 +79,7 @@ class _RecommendationResultPageState extends State<RecommendationResultPage> {
     final result = widget.response.result;
 
     return Scaffold(
-      appBar: const NanemAppBar(),
+      appBar: const NanemAppBar(showClose: false),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
