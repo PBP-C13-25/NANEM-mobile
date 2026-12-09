@@ -22,9 +22,10 @@ class _SplashPageState extends State<SplashPage>
   static const _expandedLogoSize = 168.0;
   static const _lockupLogoSize = 64.0;
   static const _lockupGap = 14.0;
-  static const _zoomEnd = 0.15;
-  static const _dockEnd = 0.30;
-  static const _wordmarkEnd = 0.41;
+  static const _introMilliseconds = 4200;
+  static const _revealEnd = 1320 / _introMilliseconds;
+  static const _dockEnd = 2000 / _introMilliseconds;
+  static const _wordmarkEnd = 2500 / _introMilliseconds;
   static const _wordmarkStyle = TextStyle(
     color: AppColors.text,
     fontSize: 36,
@@ -35,7 +36,7 @@ class _SplashPageState extends State<SplashPage>
 
   late final AnimationController _entrance = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 4200),
+    duration: const Duration(milliseconds: _introMilliseconds),
   );
   late final Future<void> _session;
   bool _started = false;
@@ -111,15 +112,15 @@ class _SplashPageState extends State<SplashPage>
                     final progress = _entrance.value;
                     final reveal = const Interval(
                       0,
-                      _zoomEnd,
+                      _revealEnd,
                     ).transform(progress);
                     final zoom = const Interval(
                       0,
-                      _zoomEnd,
-                      curve: Curves.easeOutQuart,
+                      _revealEnd,
+                      curve: Curves.easeOutCubic,
                     ).transform(progress);
                     final dock = const Interval(
-                      _zoomEnd,
+                      _revealEnd,
                       _dockEnd,
                       curve: Curves.easeInOutCubic,
                     ).transform(progress);

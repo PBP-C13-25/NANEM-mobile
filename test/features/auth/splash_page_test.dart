@@ -45,7 +45,7 @@ Future<_SessionService> _openSplash(
 
 void main() {
   testWidgets(
-    'garis logo cepat tergambar dan jeda terjadi setelah lockup lengkap',
+    'logo tergambar sambil membesar lalu jeda setelah teks muncul penuh',
     (tester) async {
       final service = await _openSplash(tester);
       service.restoredUser.complete(null);
@@ -56,11 +56,11 @@ void main() {
       expect(tester.getSize(logo).width, 90);
       expect(tester.widget<SplashLogo>(logo).progress, 0);
 
-      await tester.pump(const Duration(milliseconds: 210));
+      await tester.pump(const Duration(milliseconds: 440));
       expect(tester.getSize(logo).width, greaterThan(90));
       expect(tester.widget<SplashLogo>(logo).progress, closeTo(1 / 3, 0.01));
 
-      await tester.pump(const Duration(milliseconds: 420));
+      await tester.pump(const Duration(milliseconds: 880));
       expect(find.byType(SplashPage), findsOneWidget);
       expect(tester.getSize(logo).width, 168);
       expect(tester.getCenter(logo), initialCenter);
@@ -69,12 +69,12 @@ void main() {
       expect(find.text('Beranda tes'), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsNothing);
 
-      await tester.pump(const Duration(milliseconds: 270));
+      await tester.pump(const Duration(milliseconds: 340));
       expect(tester.getSize(logo).width, lessThan(168));
       expect(tester.getCenter(logo).dx, lessThan(initialCenter.dx));
       expect(tester.widget<Opacity>(fade).opacity, 0);
 
-      await tester.pump(const Duration(milliseconds: 900));
+      await tester.pump(const Duration(milliseconds: 940));
       expect(tester.getSize(logo).width, 64);
       expect(tester.getCenter(logo).dx, lessThan(initialCenter.dx));
       expect(
@@ -85,7 +85,7 @@ void main() {
       expect(tester.widget<Text>(wordmark).style?.fontWeight, FontWeight.w800);
       expect(find.text('Beranda tes'), findsNothing);
 
-      await tester.pump(const Duration(milliseconds: 2200));
+      await tester.pump(const Duration(milliseconds: 1400));
       expect(tester.getSize(logo).width, 64);
       expect(tester.widget<Opacity>(fade).opacity, 1);
       expect(find.text('Beranda tes'), findsNothing);
