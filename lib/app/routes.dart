@@ -86,14 +86,14 @@ class Routes {
     if (settings.name == home) {
       return PageRouteBuilder<dynamic>(
         settings: settings,
-        transitionDuration: const Duration(milliseconds: 260),
+        transitionDuration: const Duration(milliseconds: 380),
         pageBuilder: (_, _, _) => AccessGuard(access: access, child: page),
         transitionsBuilder: (context, animation, _, child) =>
             MediaQuery.disableAnimationsOf(context)
             ? child
             : FadeTransition(
                 opacity: animation.drive(
-                  CurveTween(curve: Curves.easeOutCubic),
+                  CurveTween(curve: Curves.easeInOutCubic),
                 ),
                 child: child,
               ),

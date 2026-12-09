@@ -50,24 +50,24 @@ class _LogoPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final tile = const Interval(
-      0.08,
-      0.41,
+      0.05,
+      0.30,
       curve: Curves.easeOutCubic,
     ).transform(progress);
     final trace = const Interval(
-      0.17,
-      0.59,
+      0.12,
+      0.70,
       curve: Curves.easeInOutCubic,
     ).transform(progress);
     final fill = const Interval(
-      0.49,
-      0.71,
+      0.58,
+      0.78,
       curve: Curves.easeOutCubic,
     ).transform(progress);
     final growth = const Interval(
-      0.58,
-      0.84,
-      curve: Curves.easeOutCubic,
+      0.71,
+      1,
+      curve: Curves.easeOut,
     ).transform(progress);
 
     canvas.save();

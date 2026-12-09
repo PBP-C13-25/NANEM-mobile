@@ -39,13 +39,13 @@ class HomePage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _HomeEntrance(
-                            duration: const Duration(milliseconds: 390),
+                            duration: const Duration(milliseconds: 530),
                             child: _HomeHero(displayName: displayName),
                           ),
                           const SizedBox(height: 28),
                           _HomeEntrance(
-                            duration: const Duration(milliseconds: 420),
-                            delay: const Duration(milliseconds: 110),
+                            duration: const Duration(milliseconds: 530),
+                            delay: const Duration(milliseconds: 160),
                             child: displayName == null
                                 ? const _HowItWorks()
                                 : const _HomeShortcuts(),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
@@ -16,11 +18,22 @@ class SplashPage extends StatefulWidget {
 
 class _SplashPageState extends State<SplashPage>
     with SingleTickerProviderStateMixin {
-  static const _logoHold = Duration(milliseconds: 920);
+  static const _initialLogoSize = 90.0;
+  static const _expandedLogoSize = 168.0;
+  static const _lockupLogoSize = 64.0;
+  static const _lockupGap = 14.0;
+  static const _dockStart = 0.66;
+  static const _wordmarkStyle = TextStyle(
+    color: AppColors.text,
+    fontSize: 36,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -1.25,
+    height: 1.08,
+  );
 
   late final AnimationController _entrance = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1320),
+    duration: const Duration(milliseconds: 4200),
   );
   late final Future<void> _session;
   bool _started = false;
@@ -44,18 +57,13 @@ class _SplashPageState extends State<SplashPage>
     try {
       await Future.wait<void>([
         _session,
-        if (!reduceMotion) _playIntro(),
+        if (!reduceMotion) _entrance.forward().orCancel,
       ], eagerError: true);
     } on TickerCanceled {
       return;
     }
     if (!mounted) return;
     Navigator.of(context).pushReplacementNamed(Routes.home);
-  }
-
-  Future<void> _playIntro() async {
-    await _entrance.forward().orCancel;
-    await Future<void>.delayed(_logoHold);
   }
 
   @override
@@ -65,82 +73,101 @@ class _SplashPageState extends State<SplashPage>
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: AnimatedBuilder(
-      animation: _entrance,
-      builder: (context, _) {
-        final progress = _entrance.value;
-        final bloom = const Interval(
-          0,
-          0.67,
-          curve: Curves.easeOutCubic,
-        ).transform(progress);
-        final lift = const Interval(
-          0.09,
-          0.82,
-          curve: Curves.easeOutCubic,
-        ).transform(progress);
-        final wordmark = const Interval(
-          0.60,
-          0.91,
-          curve: Curves.easeOutCubic,
-        ).transform(progress);
+  Widget build(BuildContext context) {
+    final style =
+        Theme.of(context).textTheme.bodyMedium?.merge(_wordmarkStyle) ??
+        _wordmarkStyle;
+    final measure = TextPainter(
+      text: TextSpan(text: 'Nanem', style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final wordmarkWidth = measure.width.ceilToDouble();
+    final wordmarkHeight = measure.height;
+    measure.dispose();
 
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: Alignment(-0.26 + 0.22 * bloom, -0.85 + 0.31 * bloom),
-              radius: 0.70 + 0.62 * bloom,
-              colors: [
-                Color.lerp(
-                  AppColors.background,
-                  AppColors.primarySoft,
-                  bloom * 0.90,
-                )!,
-                Color.lerp(AppColors.background, AppColors.sage, bloom * 0.62)!,
-                Color.lerp(AppColors.background, AppColors.hover, bloom)!,
-                AppColors.background,
-              ],
-              stops: const [0, 0.40, 0.76, 1],
-            ),
-          ),
-          child: SafeArea(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    RepaintBoundary(
-                      child: Transform.scale(
-                        scale: 0.91 + 0.09 * lift,
-                        child: SplashLogo(progress: progress),
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    Transform.translate(
-                      offset: Offset(0, 10 * (1 - wordmark)),
-                      child: Opacity(
-                        opacity: wordmark,
-                        child: const Text(
-                          'Nanem',
-                          style: TextStyle(
-                            color: AppColors.text,
-                            fontSize: 36,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -1.25,
-                            height: 1.1,
+    final lockupWidth = _lockupLogoSize + _lockupGap + wordmarkWidth;
+    final stageWidth = math.max(_expandedLogoSize, lockupWidth);
+    final stageHeight = math.max(_expandedLogoSize, wordmarkHeight);
+    final lockupLeft = (stageWidth - lockupWidth) / 2;
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(
+                width: stageWidth,
+                height: stageHeight,
+                child: AnimatedBuilder(
+                  animation: _entrance,
+                  child: Text('Nanem', style: style),
+                  builder: (context, wordmark) {
+                    final progress = _entrance.value;
+                    final reveal = const Interval(
+                      0.02,
+                      _dockStart,
+                    ).transform(progress);
+                    final zoom = const Interval(
+                      0.04,
+                      0.25,
+                      curve: Curves.easeOutQuart,
+                    ).transform(progress);
+                    // Garis dan tunas selesai tepat saat logo mulai mengecil.
+                    final dock = const Interval(
+                      _dockStart,
+                      0.82,
+                      curve: Curves.easeInOutCubic,
+                    ).transform(progress);
+                    final wordmarkOpacity = const Interval(
+                      0.82,
+                      0.95,
+                      curve: Curves.easeOutCubic,
+                    ).transform(progress);
+                    final logoSize =
+                        _initialLogoSize +
+                        (_expandedLogoSize - _initialLogoSize) * zoom -
+                        (_expandedLogoSize - _lockupLogoSize) * dock;
+                    final centerX = stageWidth / 2;
+                    final lockupCenterX = lockupLeft + _lockupLogoSize / 2;
+                    final logoCenterX =
+                        centerX + (lockupCenterX - centerX) * dock;
+
+                    return Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned(
+                          left: logoCenterX - logoSize / 2,
+                          top: (stageHeight - logoSize) / 2,
+                          width: logoSize,
+                          height: logoSize,
+                          child: RepaintBoundary(
+                            child: SplashLogo(progress: reveal),
                           ),
                         ),
-                      ),
-                    ),
-                  ],
+                        Positioned(
+                          left: lockupLeft + _lockupLogoSize + _lockupGap,
+                          top: (stageHeight - wordmarkHeight) / 2,
+                          child: Transform.translate(
+                            offset: Offset(5 * (1 - wordmarkOpacity), 0),
+                            child: Opacity(
+                              opacity: wordmarkOpacity,
+                              child: wordmark,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
           ),
-        );
-      },
-    ),
-  );
+        ),
+      ),
+    );
+  }
 }
