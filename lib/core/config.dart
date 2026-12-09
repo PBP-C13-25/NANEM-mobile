@@ -19,7 +19,7 @@ class Config {
   /// Setelah API siap dipakai semua orang, ubah defaultValue menjadi false.
   static const bool useMock = bool.fromEnvironment(
     'USE_MOCK',
-    defaultValue: true,
+    defaultValue: false,
   );
 
   /// Rekomendasi butuh beberapa detik (server memanggil Open-Meteo).
