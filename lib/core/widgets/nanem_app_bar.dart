@@ -21,10 +21,15 @@ import 'brand.dart';
 /// Judul halaman ditulis di isi halaman (mis. di AppCard / DisplayTitle),
 /// bukan di AppBar, supaya AppBar selalu konsisten.
 class NanemAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const NanemAppBar({super.key, this.actions});
+  const NanemAppBar({super.key, this.actions, this.showClose = true});
 
   /// Tombol di kanan. Untuk tombol berlabel, pakai [AppBarAction].
   final List<Widget>? actions;
+
+  /// false = sembunyikan tombol X walaupun halaman dibuka dengan push.
+  /// Dipakai halaman yang sudah punya tautan kembali sendiri
+  /// (mis. "← Ubah data lahan", "← Semua riwayat").
+  final bool showClose;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -33,7 +38,9 @@ class NanemAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final inTab = TabScope.isInTab(context);
     final canClose =
-        !inTab && (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
+        showClose &&
+        !inTab &&
+        (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
 
     return AppBar(
       automaticallyImplyLeading: false, // tidak ada panah di kiri
