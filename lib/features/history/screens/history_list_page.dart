@@ -165,73 +165,73 @@ class _HistoryListPageState extends State<HistoryListPage> {
 
     return Scaffold(
       appBar: const NanemAppBar(),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.end,
-                  spacing: 16,
-                  runSpacing: 12,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          'Riwayat Rekomendasi',
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.text,
-                          ),
-                        ),
-                        if (subtitle != null) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            subtitle,
-                            style: const TextStyle(
-                              fontSize: 14.4,
-                              color: AppColors.muted,
+      body: RefreshIndicator(
+        color: AppColors.primary,
+        onRefresh: _load,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.end,
+                    spacing: 16,
+                    runSpacing: 12,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'Riwayat Rekomendasi',
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.text,
                             ),
                           ),
+                          if (subtitle != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              subtitle,
+                              style: const TextStyle(
+                                fontSize: 14.4,
+                                color: AppColors.muted,
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
-                    ),
-                    if (hasAny)
-                      AppButton(
-                        label: '+ Rekomendasi Baru',
-                        size: AppButtonSize.sm,
-                        onPressed: _newRecommendation,
                       ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                // Pencarian disembunyikan kalau memang belum punya riwayat
-                if (hasAny) ...[
-                  SearchField(
-                    controller: _search,
-                    hintText: 'Cari nama lahan...',
-                    debounce: const Duration(milliseconds: 300),
-                    onChanged: (value) {
-                      _query = value.trim();
-                      _load();
-                    },
+                      if (hasAny)
+                        AppButton(
+                          label: '+ Rekomendasi Baru',
+                          size: AppButtonSize.sm,
+                          onPressed: _newRecommendation,
+                        ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 20),
+                  // Pencarian disembunyikan kalau memang belum punya riwayat
+                  if (hasAny) ...[
+                    SearchField(
+                      controller: _search,
+                      hintText: 'Cari nama lahan...',
+                      debounce: const Duration(milliseconds: 300),
+                      onChanged: (value) {
+                        _query = value.trim();
+                        _load();
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          Expanded(
-            child: RefreshIndicator(
-              color: AppColors.primary,
-              onRefresh: _load,
+            Expanded(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
                 child: KeyedSubtree(
@@ -240,8 +240,8 @@ class _HistoryListPageState extends State<HistoryListPage> {
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
