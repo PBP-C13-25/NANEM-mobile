@@ -299,7 +299,6 @@ class _PlantListPageState extends State<PlantListPage> {
             const SizedBox(height: 20),
             SearchField(
               controller: _search,
-              size: SearchFieldSize.lg,
               hintText: 'Cari nama atau nama ilmiah',
               debounce: const Duration(milliseconds: 400),
               onChanged: (value) => _setFilter('q', value.trim()),

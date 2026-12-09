@@ -12,14 +12,18 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/app_alert.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_spinner.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/nanem_app_bar.dart';
-import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/search_field.dart';
+import '../../profile/widgets/user_search_results.dart';
 import '../models/plant_collection.dart';
 import '../service/collection_api_service.dart';
 import '../widgets/collection_card.dart';
 
 /// Feed Koleksi (tab Koleksi) — PIC: Zhafira. User.
+/// Cari pengguna langsung di halaman ini (gaya IG): selama kolom cari berisi,
+/// feed diganti daftar pengguna; "Batal" atau ✕ kembali ke feed.
 class CollectionFeedPage extends StatefulWidget {
   const CollectionFeedPage({super.key});
 
@@ -39,13 +43,24 @@ class _CollectionFeedPageState extends State<CollectionFeedPage>
   bool _isTabVisible = false;
   bool _isAppResumed = true;
 
+  final _searchController = TextEditingController();
+  String _query = '';
+
   int? get _currentUserId => AuthState.instance.user?.id;
+
+  bool get _isSearching => _query.trim().isNotEmpty;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _loadCollections();
+
+    _searchController.addListener(() {
+      if (_searchController.text.isEmpty && _query.isNotEmpty) {
+        setState(() => _query = '');
+      }
+    });
   }
 
   @override
@@ -176,9 +191,16 @@ class _CollectionFeedPageState extends State<CollectionFeedPage>
     }
   }
 
+  // Pakai teks di controller (bukan nilai callback) supaya debounce yang
+  // tertunda tidak membuka lagi mode cari setelah "Batal".
+  void _onSearchChanged(String _) {
+    setState(() => _query = _searchController.text);
+  }
+
   @override
   void dispose() {
     _stopPolling();
+    _searchController.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -191,6 +213,7 @@ class _CollectionFeedPageState extends State<CollectionFeedPage>
         color: AppColors.primary,
         onRefresh: _loadCollections,
         child: CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
             // Feed Header
             SliverToBoxAdapter(
@@ -230,54 +253,37 @@ class _CollectionFeedPageState extends State<CollectionFeedPage>
               ),
             ),
 
-            // Search Field Pengguna
+            // Cari Pengguna (langsung di halaman ini)
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 4,
                 ),
-                child: InkWell(
-                  onTap: () async {
-                    _stopPolling();
-                    await Navigator.of(context).pushNamed(Routes.profileSearch);
-                    _syncPollingState();
-                  },
-                  borderRadius: BorderRadius.circular(AppRadius.box),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: SearchField(
+                        controller: _searchController,
+                        hintText: 'Cari pengguna berdasarkan username...',
+                        debounce: const Duration(milliseconds: 350),
+                        onChanged: _onSearchChanged,
+                      ),
                     ),
-                    decoration: BoxDecoration(
-                      color: AppColors.inputFill,
-                      borderRadius: BorderRadius.circular(AppRadius.box),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(AppIcons.search, color: AppColors.muted, size: 20),
-                        SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Cari pengguna lain berdasarkan username...',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: AppColors.muted,
-                              fontSize: 13.5,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  ],
                 ),
               ),
             ),
 
-            // Konten Feed
-            if (_isLoading)
+            // Konten: hasil cari pengguna, atau feed
+            if (_isSearching)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                sliver: SliverToBoxAdapter(
+                  child: UserSearchResults(query: _query),
+                ),
+              )
+            else if (_isLoading)
               const SliverFillRemaining(child: Center(child: AppSpinner()))
             else if (_errorMessage != null)
               SliverFillRemaining(
@@ -306,14 +312,10 @@ class _CollectionFeedPageState extends State<CollectionFeedPage>
             else
               SliverPadding(
                 padding: const EdgeInsets.all(16),
-                sliver: SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 14,
-                    mainAxisSpacing: 14,
-                    mainAxisExtent: 415,
-                  ),
-                  delegate: SliverChildBuilderDelegate((context, index) {
+                sliver: SliverList.separated(
+                  itemCount: _collections.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 14),
+                  itemBuilder: (context, index) {
                     final post = _collections[index];
                     return CollectionCard(
                       post: post,
@@ -322,7 +324,7 @@ class _CollectionFeedPageState extends State<CollectionFeedPage>
                       onDeleteConfirmed: () => _handleDelete(post.id),
                       onEditSuccess: _loadCollections,
                     );
-                  }, childCount: _collections.length),
+                  },
                 ),
               ),
           ],

@@ -7,8 +7,8 @@ import '../theme/app_icons.dart';
 
 /// Default 36, seringkas search bar IG.
 enum SearchFieldSize {
-  sm(32),
-  md(36),
+  sm(36),
+  md(44),
   lg(54);
 
   const SearchFieldSize(this.height);
@@ -96,6 +96,8 @@ class _SearchFieldState extends State<SearchField> {
   @override
   Widget build(BuildContext context) {
     final small = widget.size == SearchFieldSize.sm;
+    final verticalPadding = (widget.size.height - 20) / 2;
+
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadius.box),
       borderSide: const BorderSide(color: AppColors.border),
@@ -108,9 +110,7 @@ class _SearchFieldState extends State<SearchField> {
         builder: (context, value, _) => TextField(
           controller: _controller,
           autofocus: widget.autofocus,
-          // expands: kolom mengisi penuh tinggi SizedBox di atas
-          expands: true,
-          maxLines: null,
+          maxLines: 1,
           textInputAction: TextInputAction.search,
           textAlignVertical: TextAlignVertical.center,
           onChanged: _handleChanged,
@@ -124,10 +124,16 @@ class _SearchFieldState extends State<SearchField> {
             hintText: widget.hintText,
             hintStyle: const TextStyle(color: AppColors.muted),
             isDense: true,
+            constraints: BoxConstraints.tightFor(height: widget.size.height),
             filled: true,
             fillColor: AppColors.surface,
             hoverColor: Colors.transparent,
-            contentPadding: const EdgeInsets.only(right: 12),
+            contentPadding: EdgeInsets.fromLTRB(
+              0,
+              verticalPadding,
+              12,
+              verticalPadding,
+            ),
             prefixIcon: Padding(
               padding: EdgeInsets.only(left: small ? 12 : 16, right: 10),
               child: Icon(
@@ -141,6 +147,11 @@ class _SearchFieldState extends State<SearchField> {
                 ? null
                 : IconButton(
                     tooltip: 'Hapus pencarian',
+                    padding: EdgeInsets.zero,
+                    constraints: BoxConstraints.tightFor(
+                      width: 40,
+                      height: widget.size.height,
+                    ),
                     icon: const Icon(
                       AppIcons.x,
                       size: 16,
