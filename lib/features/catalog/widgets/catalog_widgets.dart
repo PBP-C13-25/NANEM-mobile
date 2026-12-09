@@ -44,6 +44,21 @@ class PlantImage extends StatelessWidget {
               fit: BoxFit.cover,
               semanticLabel: name,
               webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+              frameBuilder: (context, child, frame, loadedSynchronously) {
+                if (loadedSynchronously ||
+                    MediaQuery.disableAnimationsOf(context)) {
+                  return child;
+                }
+                return ColoredBox(
+                  color: AppColors.hover,
+                  child: AnimatedOpacity(
+                    opacity: frame == null ? 0 : 1,
+                    duration: const Duration(milliseconds: 210),
+                    curve: Curves.easeOutCubic,
+                    child: child,
+                  ),
+                );
+              },
               errorBuilder: (_, _, _) => fallback,
             ),
     );

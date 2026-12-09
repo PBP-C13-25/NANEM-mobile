@@ -39,12 +39,13 @@ class HomePage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _HomeEntrance(
-                            duration: const Duration(milliseconds: 360),
+                            duration: const Duration(milliseconds: 390),
                             child: _HomeHero(displayName: displayName),
                           ),
                           const SizedBox(height: 28),
                           _HomeEntrance(
-                            duration: const Duration(milliseconds: 520),
+                            duration: const Duration(milliseconds: 420),
+                            delay: const Duration(milliseconds: 110),
                             child: displayName == null
                                 ? const _HowItWorks()
                                 : const _HomeShortcuts(),
@@ -64,23 +65,33 @@ class HomePage extends StatelessWidget {
 }
 
 class _HomeEntrance extends StatelessWidget {
-  const _HomeEntrance({required this.duration, required this.child});
+  const _HomeEntrance({
+    required this.duration,
+    this.delay = Duration.zero,
+    required this.child,
+  });
 
   final Duration duration;
+  final Duration delay;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     if (MediaQuery.disableAnimationsOf(context)) return child;
 
+    final total = duration + delay;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: duration,
-      curve: Curves.easeOutCubic,
+      duration: total,
+      curve: Interval(
+        delay.inMicroseconds / total.inMicroseconds,
+        1,
+        curve: Curves.easeOutCubic,
+      ),
       builder: (context, progress, child) => Opacity(
         opacity: progress,
         child: Transform.translate(
-          offset: Offset(0, (1 - progress) * 10),
+          offset: Offset(0, (1 - progress) * 8),
           child: child,
         ),
       ),
