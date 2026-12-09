@@ -83,6 +83,22 @@ class Routes {
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     final (Widget page, Access access) = _pageFor(settings);
+    if (settings.name == home) {
+      return PageRouteBuilder<dynamic>(
+        settings: settings,
+        transitionDuration: const Duration(milliseconds: 260),
+        pageBuilder: (_, _, _) => AccessGuard(access: access, child: page),
+        transitionsBuilder: (context, animation, _, child) =>
+            MediaQuery.disableAnimationsOf(context)
+            ? child
+            : FadeTransition(
+                opacity: animation.drive(
+                  CurveTween(curve: Curves.easeOutCubic),
+                ),
+                child: child,
+              ),
+      );
+    }
     return MaterialPageRoute<dynamic>(
       settings: settings,
       builder: (_) => AccessGuard(access: access, child: page),
