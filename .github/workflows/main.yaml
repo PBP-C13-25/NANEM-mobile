@@ -70,7 +70,7 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
       - name: Test
-        run: flutter test --coverage
+        run: flutter test --coverage --dart-define=USE_MOCK=true
 
   # ----------------------------------------------------------------------------
   # JOB 2: Build APK release
@@ -140,9 +140,6 @@ jobs:
         with:
           name: nanem-apk
           path: dist
-
-      - name: Beri nama sesuai versi
-        run: mv dist/app-release.apk "dist/nanem-${{ github.ref_name }}.apk"
 
       - name: Buat GitHub Release
         uses: softprops/action-gh-release@v2

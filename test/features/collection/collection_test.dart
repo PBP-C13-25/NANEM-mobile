@@ -763,7 +763,10 @@ void main() {
         await tester.pumpAndSettle();
 
         // 6. Uji tombol hapus preview foto lalu pilih foto lagi
-        expect(find.byType(Image), findsOneWidget);
+        expect(
+          find.descendant(of: pickerZone, matching: find.byType(Image)),
+          findsOneWidget,
+        );
         await tester.tap(find.byKey(const Key('remove_photo_button')));
         await tester.pumpAndSettle();
 

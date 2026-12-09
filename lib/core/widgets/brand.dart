@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
-import '../theme/app_icons.dart';
 
 /// Logo + tulisan "Nanem" (.navbar__brand). Pakai di AppBar, login, dll.
 ///
@@ -19,14 +18,11 @@ class BrandLogo extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
+        Image.asset(
+          'assets/brand/nanem-mark.png',
           width: size,
           height: size,
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(size * 0.29),
-          ),
-          child: Icon(AppIcons.leaf, size: size * 0.53, color: Colors.white),
+          excludeFromSemantics: true,
         ),
         if (showText) ...[
           const SizedBox(width: 10),
